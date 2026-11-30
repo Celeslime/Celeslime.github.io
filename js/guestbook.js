@@ -118,8 +118,12 @@
 	   留言已按时间倒序，逐条放进"当前最短的一列"（同高取靠左），
 	   于是最新的一条总在左上角，阅读顺序变成从左到右、从上到下，
 	   而不是 CSS columns 那样先填满左列再跳到下一列。
-	   卡片宽度、高度仍由内容自然决定，视觉样式与多列瀑布一致。 */
+	   卡片宽度、高度仍由内容自然决定，视觉样式与多列瀑布一致。
+	   例外：内容是长文时给卡片加 .gb-item--wide，跨两栏放置（见 WIDE_TEXT_LEN）。 */
 	var MASONRY = { minWidth: 230, maxCols: 3, gap: 14 };
+	/* 超过这个字数就跨两栏：长文挤在单栏里又窄又高，跨栏后行更长、卡片更矮。
+	   当前数据中位数 28 字、90 分位 73 字，取 160 只影响极少数长帖。 */
+	var WIDE_TEXT_LEN = 160;
 
 	function layoutMasonry() {
 		if (!listEl) return;
@@ -140,15 +144,24 @@
 		for (i = 0; i < cols; i++) heights.push(0);
 		for (i = 0; i < items.length; i++) {
 			var el = items[i];
-			el.style.width = colWidth + "px";
+			/* 跨栏数：最多 2 栏；只有一栏时自动退回 1（手机上不会溢出） */
+			var span = el.classList.contains("gb-item--wide") ? Math.min(2, cols) : 1;
+			el.style.width = (colWidth * span + MASONRY.gap * (span - 1)) + "px";
 			var h = el.offsetHeight;
 			var col = 0;
-			for (var c = 1; c < cols; c++) {
-				if (heights[c] < heights[col] - 0.5) col = c;
+			var bestTop = Infinity;
+			/* 在能容纳 span 栏的起点里，挑"这 span 栏中最高的那一栏最矮"的位置 */
+			for (var c = 0; c + span <= cols; c++) {
+				var top = 0;
+				for (var k = 0; k < span; k++) {
+					if (heights[c + k] > top) top = heights[c + k];
+				}
+				if (top < bestTop - 0.5) { bestTop = top; col = c; }
 			}
+			if (bestTop === Infinity) bestTop = 0;
 			el.style.left = col * (colWidth + MASONRY.gap) + "px";
-			el.style.top = heights[col] + "px";
-			heights[col] += h + MASONRY.gap;
+			el.style.top = bestTop + "px";
+			for (var m = 0; m < span; m++) heights[col + m] = bestTop + h + MASONRY.gap;
 		}
 		var tallest = 0;
 		for (i = 0; i < heights.length; i++) {
@@ -193,7 +206,8 @@
 		});
 		comments.forEach(function (c) {
 			var li = document.createElement("li");
-			li.className = "gb-item";
+			li.className = "gb-item" +
+				((c.text || "").length >= WIDE_TEXT_LEN ? " gb-item--wide" : "");
 			li.innerHTML =
 				'<div class="gb-item-head">' +
 				'<span class="gb-item-user">' + avatar(c.name) +
