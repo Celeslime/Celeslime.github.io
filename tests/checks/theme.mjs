@@ -163,6 +163,22 @@ export default async function run({ env, check, wait }) {
 				if (color !== "blue") check(`${key}: 没有残留海盐蓝`, !/#4696d2/i.test(flower.text));
 				if (color === "blue") check(`${key}: 不再请求 images/flower.min.svg`, !/flower\.min\.svg/.test(flower.href));
 
+				/* 只有粉色换成圆瓣（soft）曲线：花瓣从圆心出发；其余配色仍是尖瓣
+				 * （从顶点出发，起点不在 1024,1024）。取最后 7 条 path 即花瓣。 */
+				const petalDs = Array.from(flower.text.matchAll(/<path[^>]*\sd="([^"]+)"/g)).map((m) => m[1]).slice(-7);
+				const petalsFromCentre = petalDs.length === 7 && petalDs.every((d) => d.startsWith("M1024,1024"));
+				check(
+					`${key}: 花瓣轮廓${color === "pink" ? "用圆瓣曲线" : "保持尖瓣曲线"}`,
+					petalsFromCentre === (color === "pink"),
+					petalsFromCentre ? "soft" : "classic"
+				);
+				const avatar = await avatarStyle(page);
+				check(
+					`${key}: 头像遮罩${color === "pink" ? "用圆瓣" : "用尖瓣"}`,
+					(color === "pink" ? /flower\.soft\.min\.svg/ : /flower\.p\.min\.svg/).test(avatar.mask),
+					avatar.mask
+				);
+
 				const shadow = await flowerShadowText(page);
 				check(`${key}: 花朵投影是运行时生成的 blob`, shadow.href.startsWith("blob:"), shadow.href.slice(0, 24));
 				check(`${key}: 投影带高斯模糊`, /<feGaussianBlur\b/.test(shadow.text), shadow.text.slice(0, 40));

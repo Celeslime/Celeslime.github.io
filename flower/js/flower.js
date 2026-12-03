@@ -26,13 +26,22 @@
 		bg: "",            /* 背景色，"" 表示透明 */
 		watermark: "",     /* 占位：generate 内部固定为「© 2026 鸿」，无需传入 */
 		rotation: 0,       /* 整体旋转角度（度） */
-		res: 360           /* 每条曲线的采样点数 */
+		res: 360,          /* 每条曲线的采样点数 */
+		curve: "classic"   /* 花瓣轮廓："classic" 尖瓣 / "soft" 圆瓣 */
 	};
 
-	/* 曲线上的原始点：r=(2/π)θ，θ∈[-π/2, π/2] */
+	/* 经典曲线的原始点：r=(2/π)θ，θ∈[-π/2, π/2] */
 	function originalPoint(theta) {
 		var r = (2 / Math.PI) * theta;
 		return [r * Math.cos(theta), r * Math.sin(theta)];
+	}
+
+	/* 柔和曲线的原始点：r=(1-cos((petals/4)(t-π/2)))/2，
+	 * t∈[π/2, π/2+8π/petals]。一段从花心鼓到顶点再收回花心的圆瓣，
+	 * 旋转 petals 次即是 petals 瓣的圆润花形；p=7 时正好是 (7/4)(t-π/2)。 */
+	function softPoint(t, petals) {
+		var r = (1 - Math.cos((petals / 4) * (t - Math.PI / 2))) / 2;
+		return [r * Math.cos(t), r * Math.sin(t)];
 	}
 
 	/* 绕原点旋转 */
@@ -131,15 +140,17 @@
 	function petalPaths(opts) {
 		var cx = opts.size / 2, cy = opts.size / 2;
 		var radius = opts.scale * opts.size;
+		var soft = opts.curve === "soft";
 		var paths = [], k, i, theta;
-		var thetaStep = Math.PI / opts.res;
+		var span = soft ? 8 * Math.PI / opts.petals : Math.PI;
+		var thetaStep = span / opts.res;
 
 		for (k = 0; k < opts.petals; k++) {
 			var phi = TWO_PI * k / opts.petals;
 			var parts = [];
 			for (i = 0; i < opts.res; i++) {
-				theta = -Math.PI / 2 + i * thetaStep;
-				var p = originalPoint(theta);
+				theta = (soft ? Math.PI / 2 : -Math.PI / 2) + i * thetaStep;
+				var p = soft ? softPoint(theta, opts.petals) : originalPoint(theta);
 				var r = rotatePoint(p[0], p[1], phi);
 				var xs = cx + r[0] * radius;
 				var ys = cy - r[1] * radius;   /* 翻转 y 轴，对齐屏幕坐标 */

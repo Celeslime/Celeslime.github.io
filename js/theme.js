@@ -53,6 +53,13 @@
 	var SHADOW_ALPHA = "B2";
 	/* 黑配色花瓣填充减淡，让它读成线稿而不是一块灰面 */
 	var FLOWER_FILL = { black: { light: 0.18, dark: 0.12 } };
+	/* 花瓣轮廓：只有粉色配色换成圆润的 soft 曲线
+	 * （r=(1-cos((7/4)(t-π/2)))/2，没有尖角）；其余配色仍是 classic 尖瓣。
+	 * /flower 生成器默认也是 classic，两边互不影响。 */
+	var FLOWER_CURVE = { pink: "soft" };
+	function flowerCurve(color) {
+		return FLOWER_CURVE[color] || "classic";
+	}
 	var flowerUrls = Object.create(null);
 	var flowerShadowUrls = Object.create(null);
 
@@ -200,6 +207,7 @@
 			color: flowerAccent(color),
 			fillOpacity: flowerFill(color),
 			scale: 0.4,
+			curve: flowerCurve(color),
 			grid: true,
 			labels: true
 		});
@@ -211,6 +219,7 @@
 			color: flowerShadowColor(color),
 			fillOpacity: 0,
 			scale: 0.4,
+			curve: flowerCurve(color),
 			grid: true,
 			labels: false
 		});

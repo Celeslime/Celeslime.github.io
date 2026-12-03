@@ -181,6 +181,13 @@ html.dark.black{
 	mask: url("../images/flower.p.min.svg") center / contain no-repeat;
 }
 
+/* 粉色配色：图案换成没有尖角的圆润版本（r=(1-cos((7/4)(t-π/2)))/2），
+   与 js/theme.js 里 FLOWER_CURVE 的 pink 项对应；其余配色仍用上面的尖瓣遮罩。 */
+html.pink .flower-mark{
+	-webkit-mask-image: url("../images/flower.soft.min.svg");
+	mask-image: url("../images/flower.soft.min.svg");
+}
+
 /* 黑配色头像：回到原来的七瓣填充花瓣，只把颜色压到 #000 / #FFF 两端 */
 html.black .profile-badge .flower-mark{
 	background-color: #000;
