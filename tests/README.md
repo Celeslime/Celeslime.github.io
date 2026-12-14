@@ -13,7 +13,7 @@ npm test                              # 等价于全部
 
 ## 需要什么
 
-- Node 20+（用到了全局 `fetch` / `WebSocket`）
+- Node 22+（用到了全局 `fetch` / `WebSocket`；Node 20 的 `WebSocket` 要加 `--experimental-websocket`）
 - 本机一个 Chrome 或 Chromium。查找顺序：
   1. `CHROME_PATH` 环境变量
   2. Playwright 的浏览器缓存（`npx playwright install chromium` 装的那个）

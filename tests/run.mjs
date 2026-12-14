@@ -9,6 +9,11 @@ import { start, wait } from "./lib/harness.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+if (typeof WebSocket !== "function") {
+	console.error(`需要 Node 22+：当前 ${process.version} 没有全局 WebSocket（页面封装靠它连 CDP）。`);
+	process.exit(1);
+}
+
 const only = (() => {
 	const i = process.argv.indexOf("--only");
 	if (i === -1) return null;

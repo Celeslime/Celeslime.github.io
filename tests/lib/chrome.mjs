@@ -84,27 +84,53 @@ export async function launchChrome() {
 	const exe = findChrome();
 	const port = await freePort();
 	const profile = mkdtempSync(path.join(os.tmpdir(), "cele-site-check-"));
-	const child = spawn(
-		exe,
-		[
-			"--headless=new",
-			"--disable-gpu",
-			"--hide-scrollbars",
-			"--force-device-scale-factor=1",
-			"--window-size=1280,900",
-			`--remote-debugging-port=${port}`,
-			`--user-data-dir=${profile}`,
-			"--no-first-run",
-			"--no-default-browser-check",
-			"--disable-extensions",
-			"about:blank"
-		],
-		{ stdio: "ignore" }
-	);
+	const args = [
+		"--headless=new",
+		"--disable-gpu",
+		"--hide-scrollbars",
+		"--force-device-scale-factor=1",
+		"--window-size=1280,900",
+		`--remote-debugging-port=${port}`,
+		`--user-data-dir=${profile}`,
+		"--no-first-run",
+		"--no-default-browser-check",
+		"--disable-extensions"
+	];
+	/* CI（ubuntu-latest 24.04）用 AppArmor 禁止了非特权 user namespace，
+	 * 而 Playwright 下载的 Chromium 不带 SUID sandbox helper：不加 --no-sandbox
+	 * 会直接以 "No usable sandbox!" 退出，CDP 端口永远等不到。
+	 * --disable-dev-shm-usage：容器里 /dev/shm 只有 64MB，开了沙箱更容易崩。 */
+	if (process.platform === "linux") {
+		args.push("--no-sandbox", "--disable-dev-shm-usage");
+	}
+	args.push("about:blank");
+
+	/* Chrome 的报错全在 stderr；留着它，启动失败时才能看到真正的原因，
+	 * 而不是只有一句「端口没响应」。 */
+	let stderr = "";
+	let exited = null;
+	const child = spawn(exe, args, { stdio: ["ignore", "ignore", "pipe"] });
+	child.stderr.on("data", (chunk) => {
+		stderr = (stderr + chunk.toString("utf8")).slice(-4000);
+	});
+	child.on("exit", (code, signal) => {
+		exited = { code, signal };
+	});
+
+	const fail = (reason) => {
+		try {
+			child.kill();
+		} catch (e) {}
+		const detail = stderr.trim() ? `\nChrome stderr：\n${stderr.trim()}` : "";
+		throw new Error(`${reason}（${exe}）${detail}`);
+	};
 
 	let version = null;
-	for (let i = 0; i < 100 && !version; i++) {
+	for (let i = 0; i < 200 && !version; i++) {
 		await sleep(150);
+		if (exited) {
+			fail(`Chrome 启动即退出（code=${exited.code}${exited.signal ? `, signal=${exited.signal}` : ""}）`);
+		}
 		try {
 			version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
 		} catch (e) {
@@ -112,8 +138,7 @@ export async function launchChrome() {
 		}
 	}
 	if (!version) {
-		child.kill();
-		throw new Error("Chrome 启动超时（CDP 端口没响应）");
+		fail("Chrome 启动超时（CDP 端口没响应）");
 	}
 
 	return {

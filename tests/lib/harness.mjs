@@ -112,6 +112,11 @@ export async function start(options = {}) {
 				{ urlPattern: "*cele-api.pages.dev/api/stats*", requestStage: "Request" }
 			]
 		});
+		/* 自检只校验站点自己的主题逻辑，不该跟着跑测试那台机器的系统配色变：
+		 * 统一模拟浅色系统偏好（theme=system 的用例会在 theme.mjs 里再显式改深/改浅）。 */
+		await send("Emulation.setEmulatedMedia", {
+			features: [{ name: "prefers-color-scheme", value: "light" }]
+		});
 
 		const page = {
 			send,

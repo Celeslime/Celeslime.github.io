@@ -14,7 +14,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # 需要 22+：tests/lib/harness.mjs 直接用全局 WebSocket 连 CDP，
+          # Node 20 没有这个全局对象（只有 --experimental-websocket）。
+          node-version: 22
 
       # 自带浏览器的安装到 ~/.cache/ms-playwright，tests/lib/chrome.mjs 会自动找到它
       - name: 安装 headless Chromium
