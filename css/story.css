@@ -63,14 +63,20 @@
 	min-width: 0;
 }
 
-/* 日期胶囊：视觉上抬 3px，让胶囊中心正好落在左侧圆点中心（li.top + 9px）上。
-   用 position 偏移而不是 margin，避免改变行高与后续文字的排版 */
+/* 日期胶囊：固定 24px 高、top 对齐行盒，位置只由盒子几何决定，不随字体基线漂移
+   （inline-block 默认按基线对齐，Windows / Linux 字体度量不同会让胶囊上下浮动 2px 左右）。
+   盒高 24 → 中心在顶部 +12；top:-3 后中心 = li.top + 9，正好是圆点中心（margin-top 4 + 10/2）。
+   仍用 position 偏移而不是 margin，避免改变行高与后续文字的排版。 */
 .tl-date{
 	position: relative;
 	top: -3px;
 	display: inline-block;
+	vertical-align: top;
+	box-sizing: border-box;
+	height: 24px;
+	line-height: 24px;
 	margin-bottom: 6px;
-	padding: 2px 10px;
+	padding: 0 10px;
 	border-radius: 999px;
 	font-size: 0.74rem;
 	font-weight: 600;
