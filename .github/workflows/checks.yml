@@ -10,9 +10,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # v7 的 action 自身声明 node24，避免 runner 报 "Node.js 20 is deprecated"
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # 需要 22+：tests/lib/harness.mjs 直接用全局 WebSocket 连 CDP，
           # Node 20 没有这个全局对象（只有 --experimental-websocket）。
