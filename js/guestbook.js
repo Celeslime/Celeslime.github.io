@@ -26,6 +26,13 @@
 	var previewEl = document.getElementById("gb-avatar-preview");
 	var btnEl = formEl ? formEl.querySelector("button") : null;
 	var btnLabelEl = btnEl ? btnEl.querySelector(".gb-btn-label") : null;
+	var ownerToggleEl = document.getElementById("gb-owner-toggle");
+	var ownerPanelEl = document.getElementById("gb-owner-panel");
+	var ownerTokenEl = document.getElementById("gb-owner-token");
+	var ownerLoginEl = document.getElementById("gb-owner-login");
+	var ownerLogoutEl = document.getElementById("gb-owner-logout");
+	var ownerMsgEl = document.getElementById("gb-owner-msg");
+	var visibilityEl = document.getElementById("gb-visibility");
 
 	var MAX_LEN = 500;
 
@@ -37,12 +44,75 @@
 
 	var POLL_MS = 30000;             /* 页面可见时的轮询间隔 */
 	var THINKING_TIMEOUT = 3 * 60 * 1000; /* "思考中"占位最多显示 3 分钟 */
+	var OWNER_TOKEN_KEY = "gb-owner-token";
+	var ownerActive = false;
 
 	/* 转义留言内容，避免把用户输入当 HTML 渲染 */
 	function esc(s) {
 		var div = document.createElement("div");
 		div.textContent = s == null ? "" : String(s);
 		return div.innerHTML;
+	}
+
+	/* ---------- 站长模式 ----------
+	   口令只存在本机 localStorage，只随 cele-api 请求的 Authorization 头发送；
+	   不写进 URL、不交给别的域名、不显示在页面内容里。 */
+	function getOwnerToken() {
+		try { return localStorage.getItem(OWNER_TOKEN_KEY) || ""; } catch (e) { return ""; }
+	}
+
+	function saveOwnerToken(token) {
+		try {
+			if (token) localStorage.setItem(OWNER_TOKEN_KEY, token);
+			else localStorage.removeItem(OWNER_TOKEN_KEY);
+		} catch (e) {}
+	}
+
+	function authHeaders(extra) {
+		var headers = extra || {};
+		var token = getOwnerToken();
+		if (token) headers["Authorization"] = "Bearer " + token;
+		return headers;
+	}
+
+	function ownerMsg(msg) {
+		if (!ownerMsgEl) return;
+		ownerMsgEl.textContent = msg || "";
+		ownerMsgEl.classList.toggle("show", !!msg);
+	}
+
+	function updateOwnerUI() {
+		if (ownerToggleEl) {
+			ownerToggleEl.textContent = ownerActive ? "站长模式 · 已进入" : "站长";
+			ownerToggleEl.classList.toggle("is-on", ownerActive);
+		}
+		if (visibilityEl) visibilityEl.hidden = !ownerActive;
+		if (ownerLoginEl) ownerLoginEl.hidden = ownerActive;
+		if (ownerLogoutEl) ownerLogoutEl.hidden = !ownerActive;
+		if (ownerTokenEl) ownerTokenEl.hidden = ownerActive;
+	}
+
+	function loginOwner() {
+		var token = ownerTokenEl ? ownerTokenEl.value.trim() : "";
+		if (!token) return ownerMsg("请输入站长口令");
+		ownerMsg("验证中…");
+		fetch(API + "/api/comments", { headers: { "Authorization": "Bearer " + token } })
+			.then(function (r) { return r.json(); })
+			.then(function (d) {
+				if (d && d.ok && d.owner) {
+					saveOwnerToken(token);
+					ownerActive = true;
+					ownerMsg("");
+					updateOwnerUI();
+					renderComments(d.comments, true);
+				} else {
+					ownerActive = false;
+					updateOwnerUI();
+					ownerMsg("口令不对，或线上还没开启站长模式");
+					loadComments(true);
+				}
+			})
+			.catch(function () { ownerMsg("验证失败，请检查网络"); });
 	}
 
 	function pad(n) {
@@ -208,10 +278,13 @@
 			var li = document.createElement("li");
 			li.className = "gb-item" +
 				((c.text || "").length >= WIDE_TEXT_LEN ? " gb-item--wide" : "");
+			var visBadge = ownerActive && c.visibility === "self"
+				? '<span class="gb-item-vis">仅自己</span>'
+				: "";
 			li.innerHTML =
 				'<div class="gb-item-head">' +
 				'<span class="gb-item-user">' + avatar(c.name) +
-				'<span class="gb-item-name">' + esc(c.name || "匿名") + "</span></span>" +
+				'<span class="gb-item-name">' + esc(c.name || "匿名") + "</span>" + visBadge + "</span>" +
 				'<span class="gb-item-time">' + esc(fmtTime(c.time)) + "</span>" +
 				"</div>" +
 				'<p class="gb-item-text">' + esc(c.text) + "</p>" +
@@ -233,10 +306,22 @@
 	function loadComments(animate) {
 		if (!apiEnabled() || !listEl || loading) return;
 		loading = true;
-		fetch(API + "/api/comments")
+		var hadToken = !!getOwnerToken();
+		fetch(API + "/api/comments", { headers: authHeaders() })
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
 				if (d && d.ok) {
+					if (d.owner) {
+						ownerActive = true;
+					} else if (hadToken) {
+						/* 口令失效（或线上还没启用站长模式）：清掉本地口令，回到访客视图 */
+						ownerActive = false;
+						saveOwnerToken("");
+						ownerMsg("站长口令已失效，请重新进入");
+					} else {
+						ownerActive = false;
+					}
+					updateOwnerUI();
 					renderComments(d.comments, animate);
 					/* 自己的留言已经收到 AI 回复：结束"思考中"占位 */
 					if (
@@ -265,6 +350,39 @@
 			.catch(function () {});
 	}
 
+	if (ownerToggleEl) {
+		ownerToggleEl.addEventListener("click", function () {
+			if (!ownerPanelEl) return;
+			var open = ownerPanelEl.hidden;
+			ownerPanelEl.hidden = !open;
+			ownerToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+			if (open) {
+				ownerMsg("");
+				if (!ownerActive && ownerTokenEl) ownerTokenEl.focus();
+			}
+		});
+	}
+	if (ownerLoginEl) ownerLoginEl.addEventListener("click", loginOwner);
+	if (ownerTokenEl) {
+		ownerTokenEl.addEventListener("keydown", function (e) {
+			if (e.key === "Enter") {
+				e.preventDefault();
+				loginOwner();
+			}
+		});
+	}
+	if (ownerLogoutEl) {
+		ownerLogoutEl.addEventListener("click", function () {
+			saveOwnerToken("");
+			ownerActive = false;
+			ownerMsg("");
+			var pub = formEl ? formEl.querySelector('input[name="gb-visibility"][value="public"]') : null;
+			if (pub) pub.checked = true;
+			updateOwnerUI();
+			loadComments(true);
+		});
+	}
+
 	if (formEl) {
 		formEl.addEventListener("submit", function (e) {
 			e.preventDefault();
@@ -276,20 +394,27 @@
 			var name = (nameEl ? nameEl.value : "").trim().slice(0, 20);
 			var text = (textEl ? textEl.value : "").trim().slice(0, 500);
 			if (!text) return;
+			var visibility = "public";
+			if (ownerActive) {
+				var checked = formEl.querySelector('input[name="gb-visibility"]:checked');
+				if (checked) visibility = checked.value;
+			}
 			var btn = formEl.querySelector("button");
 			if (btn) { btn.disabled = true; }
 			if (btnLabelEl) { btnLabelEl.textContent = "发布中…"; }
 			fetch(API + "/api/comments", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ name: name, text: text })
+				headers: authHeaders({ "Content-Type": "application/json" }),
+				body: JSON.stringify({ name: name, text: text, visibility: visibility })
 			})
 				.then(function (r) { return r.json(); })
 				.then(function (d) {
 					if (d && d.ok) {
 						if (textEl) textEl.value = "";
 						/* 标记刚提交的这条留言等待 AI 回复（异步生成，稍候才有） */
-						if (d.comment && d.comment.id) {
+						if (visibility === "hidden") {
+							alert("已保存为隐藏留言（仅本地管理工具可见）。");
+						} else if (d.comment && d.comment.id) {
 							thinkingId = d.comment.id;
 							if (thinkingTimer) clearTimeout(thinkingTimer);
 							thinkingTimer = setTimeout(clearThinking, THINKING_TIMEOUT);
@@ -345,6 +470,7 @@
 	}
 	updatePreview();
 	updateCount();
+	updateOwnerUI();
 
 	/* 窗口尺寸变化后重排瀑布流（去抖；列数或宽度变了才需要重算） */
 	var masonryTimer = null;

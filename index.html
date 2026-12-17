@@ -304,14 +304,28 @@
 			<div class="section-head">
 				<h2 class="section-title">留言板</h2>
 				<p class="section-sub">随便聊聊 · 留言由 AI 自动回复</p>
+				<button type="button" class="gb-owner-toggle" id="gb-owner-toggle" aria-expanded="false" aria-controls="gb-owner-panel">站长</button>
 			</div>
 			<div class="guestbook">
+				<div class="gb-owner-panel" id="gb-owner-panel" hidden>
+					<span class="gb-owner-title">站长模式</span>
+					<input type="password" id="gb-owner-token" placeholder="站长口令" autocomplete="current-password" aria-label="站长口令">
+					<button type="button" class="gb-owner-btn" id="gb-owner-login">进入</button>
+					<button type="button" class="gb-owner-btn" id="gb-owner-logout" hidden>退出</button>
+					<span class="gb-owner-msg" id="gb-owner-msg" role="status"></span>
+				</div>
 				<form class="gb-form" id="comment-form">
 					<div class="gb-input-head">
 						<span class="gb-avatar-preview is-empty" id="gb-avatar-preview" aria-hidden="true"></span>
 						<input type="text" id="gb-name" placeholder="昵称（可选）" maxlength="20" autocomplete="nickname">
 					</div>
 					<textarea id="gb-text" rows="1" placeholder="Hi，欢迎来聊～ 这里会有人认真看你的留言 ✨ AI生成，请注意甄别。" maxlength="500" required></textarea>
+					<div class="gb-visibility" id="gb-visibility" hidden>
+						<span class="gb-visibility-label">可见范围</span>
+						<label><input type="radio" name="gb-visibility" value="public" checked> 公开</label>
+						<label><input type="radio" name="gb-visibility" value="self"> 仅自己</label>
+						<label><input type="radio" name="gb-visibility" value="hidden"> 隐藏</label>
+					</div>
 					<div class="gb-btn-wrap">
 						<span class="gb-count" id="gb-count" aria-live="polite">0 / 500</span>
 						<button type="submit" class="gb-btn">

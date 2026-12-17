@@ -410,3 +410,134 @@ html.dark .gb-btn:hover{
 	100%{ content: "..."; }
 }
 
+/* ---------- 站长模式：口令登录 + 留言可见范围 ---------- */
+.gb-owner-toggle{
+	margin-left: auto;
+	font: inherit;
+	font-size: 0.76rem;
+	color: var(--text);
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	padding: 3px 12px;
+	cursor: pointer;
+	opacity: 0.6;
+	transition: opacity 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.gb-owner-toggle:hover,
+.gb-owner-toggle:focus-visible{
+	opacity: 1;
+	border-color: var(--accent);
+	outline: none;
+}
+
+.gb-owner-toggle.is-on{
+	opacity: 1;
+	color: var(--accent-deep);
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+
+.gb-owner-panel{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	padding: 10px 14px;
+	border-radius: 14px;
+	background: var(--accent-soft);
+	border: 1px dashed var(--accent);
+	font-size: 0.82rem;
+}
+
+.gb-owner-panel[hidden]{ display: none; }
+
+.gb-owner-title{
+	font-weight: 600;
+	color: var(--accent-deep);
+	letter-spacing: 0.04em;
+}
+
+.gb-owner-panel input[type="password"]{
+	flex: 1 1 150px;
+	min-width: 0;
+	font: inherit;
+	font-size: 0.84rem;
+	padding: 6px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--border);
+	background: var(--card);
+	color: var(--text-strong);
+}
+
+.gb-owner-panel input[type="password"]:focus{
+	outline: none;
+	border-color: var(--accent);
+}
+
+.gb-owner-btn{
+	font: inherit;
+	font-size: 0.8rem;
+	padding: 5px 14px;
+	border-radius: 999px;
+	border: 1px solid rgba(var(--accent-rgb), 0.38);
+	background: var(--card);
+	color: var(--accent-deep);
+	cursor: pointer;
+}
+
+.gb-owner-btn:hover{
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+
+html.dark .gb-owner-btn:hover{ color: var(--bg); }
+.gb-owner-btn[hidden]{ display: none; }
+.gb-owner-msg{ font-size: 0.78rem; opacity: 0.75; color: var(--text); }
+.gb-owner-msg:empty{ display: none; }
+
+.gb-visibility{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	padding: 6px 2px 2px;
+	font-size: 0.8rem;
+	color: var(--text);
+}
+
+.gb-visibility[hidden]{ display: none; }
+
+.gb-visibility-label{
+	font-weight: 600;
+	color: var(--accent-deep);
+	letter-spacing: 0.03em;
+	margin-right: 2px;
+}
+
+.gb-visibility label{
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	cursor: pointer;
+	opacity: 0.85;
+}
+
+.gb-visibility input{
+	accent-color: var(--accent);
+	margin: 0;
+}
+
+/* 站长自己看到「仅自己」留言时，在昵称旁给一个小标记 */
+.gb-item-vis{
+	font-size: 0.68rem;
+	line-height: 1.7;
+	padding: 0 7px;
+	border-radius: 5px;
+	border: 1px solid var(--accent);
+	color: var(--accent-deep);
+	background: var(--accent-soft);
+	white-space: nowrap;
+}
