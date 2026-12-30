@@ -94,7 +94,9 @@ export async function launchChrome() {
 		`--user-data-dir=${profile}`,
 		"--no-first-run",
 		"--no-default-browser-check",
-		"--disable-extensions"
+		"--disable-extensions",
+		/* 让没有显式写 localStorage lang 的页面默认中文（notfound 测试不经过 load） */
+		"--lang=zh-CN"
 	];
 	/* CI（ubuntu-latest 24.04）用 AppArmor 禁止了非特权 user namespace，
 	 * 而 Playwright 下载的 Chromium 不带 SUID sandbox helper：不加 --no-sandbox

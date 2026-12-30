@@ -29,7 +29,7 @@
 	position: relative;
 }
 
-/* 留言卡片：一条留言 + 其 AI 回复作为一个整体卡片 */
+/* 留言卡片：一条留言（正文 + 可选标签 + 可选译文切换）作为一个整体卡片 */
 .gb-item{
 	position: absolute;
 	top: 0;
@@ -357,57 +357,119 @@ html.dark .gb-btn:hover{
 	box-shadow: none;
 }
 
-/* AI 自动回复块：卡片内嵌，左侧蓝边 + 浅蓝底，与访客留言清晰区分 */
-.gb-item-ai{
-	margin-top: 10px;
-	padding: 9px 12px;
-	border-radius: 12px;
-	background: var(--accent-light);
-	border-left: 3px solid var(--accent);
-}
-
-.gb-item-ai-head{
+/* 译文区：有译文时显示"机器翻译 / 原文"小徽标 + 查看原文/译文按钮；
+   未就绪时只显示一行弱化的状态说明（翻译中… / 暂时不可用）。 */
+.gb-item-tr{
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 5px;
-	font-size: 0.76rem;
-	font-weight: 700;
-	color: var(--accent-deep);
-	margin-bottom: 3px;
-	letter-spacing: 0.3px;
+	gap: 6px 8px;
+	margin-top: 9px;
+	font-size: 0.7rem;
 }
 
-.gb-item-ai-head::before{
-	content: "✦";
+.gb-tr-badge{
+	font-size: 0.66rem;
+	line-height: 1.7;
+	padding: 0 7px;
+	border-radius: 5px;
+	border: 1px solid var(--border);
+	color: var(--text);
+	opacity: 0.6;
+	white-space: nowrap;
+}
+
+.gb-tr-badge--mt{
+	color: var(--accent-deep);
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	opacity: 0.9;
+}
+
+.gb-tr-toggle{
+	font: inherit;
+	font-size: 0.7rem;
+	color: var(--accent-deep);
+	background: transparent;
+	border: none;
+	padding: 2px 0;
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-style: dotted;
+	text-underline-offset: 3px;
+}
+
+.gb-tr-toggle:hover{
 	color: var(--accent);
 }
 
-.gb-item-ai-text{
-	margin: 0;
-	font-size: 0.9rem;
-	line-height: 1.6;
-	white-space: pre-wrap;
-	word-break: break-word;
-	opacity: 0.8;
+.gb-tr-toggle:focus-visible{
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 4px;
 }
 
-/* "思考中"占位：虚线弱化 + 省略号闪烁，等 AI 回复生成后由 JS 替换为真实内容 */
-
-.gb-item-ai-thinking .gb-item-ai-text{
-	font-style: italic;
+.gb-tr-note{
+	font-size: 0.7rem;
+	color: var(--text);
+	opacity: 0.5;
 }
 
-.gb-item-ai-thinking .gb-item-ai-text::after{
-	content: "…";
-	display: inline-block;
-	animation: gb-dots 1.2s steps(3, end) infinite;
+/* 失败/退避中：用一点警示色和「翻译中」区分开 */
+.gb-tr-note--failed{
+	color: #b4691f;
+	opacity: 0.85;
 }
 
-@keyframes gb-dots{
-	0%{ content: ""; }
-	33%{ content: "."; }
-	66%{ content: ".."; }
-	100%{ content: "..."; }
+html.dark .gb-tr-note--failed{
+	color: #e6b36a;
+}
+
+/* 列表底部：已显示条数 + 加载更多 */
+.gb-list-foot{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 10px 14px;
+}
+
+.gb-list-foot[hidden],
+.gb-more-btn[hidden]{
+	display: none;
+}
+
+.gb-list-status{
+	font-size: 0.74rem;
+	opacity: 0.55;
+}
+
+.gb-more-btn{
+	font: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--accent-deep);
+	background: var(--card);
+	border: 1px solid rgba(var(--accent-rgb), 0.38);
+	border-radius: 999px;
+	padding: 6px 18px;
+	cursor: pointer;
+	transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.gb-more-btn:hover{
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+
+html.dark .gb-more-btn:hover{
+	color: var(--bg);
+}
+
+.gb-more-btn:focus-visible{
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
 /* ---------- 站长模式：口令登录 + 留言可见范围 ---------- */

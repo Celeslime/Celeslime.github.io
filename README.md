@@ -5,7 +5,8 @@
 
 - 线上：<https://celeslime.github.io>
 - 主题：浅色 / 深色 / 跟随系统 × 海盐蓝 / 青提绿 / 玫瑰粉
-- 自检：`node tests/run.mjs`（零依赖，真浏览器跑 150+ 条断言）
+- 语言：中文 / English（首页与 404；留言板支持按需机器翻译）
+- 自检：`node tests/run.mjs`（零依赖，真浏览器跑 330+ 条断言）
 
 ## 目录
 
@@ -20,8 +21,9 @@
 │   └── …                   hero / cards / story / guestbook / footer / controls / responsive
 ├── js/
 │   ├── theme.js            主题状态（唯一的真相来源）+ 背景花朵的生成
+│   ├── i18n.js             中英词典与语言状态（window.CeleI18n）+ DOM 文案应用
 │   ├── main.js             导航、滚动、侧边目录、主题菜单 UI、时间线折叠
-│   └── guestbook.js        留言板、访问统计、AI 回复展示
+│   └── guestbook.js        留言板、访问统计、翻译展示与原文切换、站长登录
 ├── flower/               花朵生成器（独立页面 + FlowerGen 库 + avatar.svg iframe）
 ├── syw/ universe/ alpha-recon/ timer/    各小应用的静态产物
 ├── creepy-monitor/       油猴脚本「隔墙有耳」的介绍页（脚本本身在另一个仓库）
@@ -35,7 +37,7 @@
 1. **无构建**：所有文件都是最终产物，浏览器直接读；改动即上线。
 2. **样式按组件拆**：`css/main.css` 只是一串 `@import`，每个文件负责一块 UI；子页（flower / syw / universe / alpha-recon / creepy-monitor）复用同一套外壳。
 3. **颜色只走 token**：任何颜色都不写死在组件里，全部来自 `css/base.css` 的 `--accent*` / `--bg` / `--card` / `--border` / `--text*`，所以加一套配色只需要加一个 `html.<color>` 变量块。
-4. **JS 不设框架**：三个 IIFE 模块，按 `<script>` 顺序加载，`window.CeleTheme` 是唯一的跨模块接口。
+4. **JS 不设框架**：IIFE 模块按 `<script>` 顺序加载，跨模块只通过 `window.CeleTheme` 与 `window.CeleI18n`。
 
 ## 主题系统
 
@@ -106,17 +108,46 @@ CSS 无法只模糊背景中的某一层，所以模糊必须烘进图里；这�
 换配色、深浅色、移动端缩放都不用额外处理。想让它更像真实投影，
 把 `css/page.css` 里的 `--flower-shadow-dx` / `--flower-shadow-dy` 挪个 20~40px 即可。
 
+## 中英双语（i18n）
+
+`js/i18n.js` 在 `<head>` 里同步加载（紧随 `theme.js`，避免文案闪烁），暴露 `window.CeleI18n`：
+
+```js
+CeleI18n.lang;                 // 'zh' | 'en'
+CeleI18n.t('gb.post');        // 取文案，第二个参数可传 { name: 'x' } 占位符
+CeleI18n.setLang('en');       // 切换并持久化到 localStorage['lang']
+CeleI18n.onChange(fn);        // 返回取消订阅函数
+CeleI18n.apply(scope);        // 重新应用 DOM 文案（默认 document）
+```
+
+- 默认语言取浏览器语言（`zh*` → 中文，其余 → 英文）；URL 不带语言前缀，切换用导航栏的 `EN / 中文` 按钮。
+- 静态文案写在 `data-i18n`（textContent）或 `data-i18n-attr="placeholder:gb.text_ph;aria-label:…"` 上；
+  运行时提示（主题菜单、时间线折叠按钮、404 建议、留言板状态）在对应脚本里调用 `t()`，并用 `onChange` 重新渲染。
+- 切换语言会同步更新 `<html lang>`、`document.title`、meta description 与 `og:locale`。
+- 目前覆盖首页与 404；`flower` / `syw` / `universe` 等独立小应用仍是各自原语言。
+
 ## 留言板
 
-展示在一个三列瀑布流里（JS 绝对定位 + 最短列优先，保证最新的留言在左上角），每 30 秒轮询一次。
+展示在三列瀑布流里（JS 绝对定位 + 最短列优先，保证最新的留言在左上角）。每次先取回全部可见留言，
+按时间倒序在客户端分页，默认显示 12 条，点「加载更多」再展开 12 条；这样切换语言、译文到达后无需重新拉列表。
+
+轮询是动态的：有 `meta.nextTagAt`（待打标/重试任务）时按 15–60 秒间隔检查，空闲时 60 秒一次；
+标签页隐藏时暂停，切回可见立即刷新。
 
 数据来自 Cloudflare Pages Functions 写的 [`cele-api`](https://cele-api.pages.dev)：
 
 | 接口 | 用途 |
 | --- | --- |
-| `GET /api/comments` | 拉留言列表 |
-| `POST /api/comments` | 发留言，返回后由 worker 异步写 AI 回复 |
+| `GET /api/comments` | 拉留言列表（含 `lang`、`tags` 与 `meta.nextTagAt`；不再有 AI 回复） |
+| `POST /api/comments` | 发留言；返回后由 worker 异步打标，不再生成 AI 回复 |
+| `POST /api/translations` | 按需翻译：只传 `{ ids, to }`，由后端校验可见性并调用模型，译文缓存进 KV |
 | `POST /api/stats?path=…` | 访问计数 |
+
+**留言翻译**：`js/guestbook.js` 只为当前已展开、且源语言（`lang`，缺失时本地判断）与界面语言不同的留言请求译文。
+目标语言由界面语言决定（英文界面翻成 `en`，中文界面把英文留言翻成 `zh`），每批最多 10 条 id；
+`done` 的译文默认展示并带「机器翻译」徽标，可点「查看原文 / 查看译文」切换；`same` / `missing` 直接显示原文；
+`pending` 中 `retryAfterMs=0` 表示排队，300ms 后自动跟进下一轮；`>0` 表示模型失败后退避，先显示「翻译暂时不可用，稍后重试」并定时自动重试。
+译文到达后会重排瀑布流；切换语言会清空对旧目标语言的请求状态并只翻译新目标语言。
 
 `js/guestbook.js` 里有一份允许的主机名清单（正式站 + `localhost` / `127.0.0.1` / 局域网 IP），
 所以用 Live Server 在本地预览也能正常读、发留言；API 侧的 CORS 同样放行 `http://localhost:*` 与 `http://127.0.0.1:*`。
@@ -153,8 +184,10 @@ CHROME_PATH=/path/to/chrome node tests/run.mjs   # 指定浏览器
 | 模块 | 内容 |
 | --- | --- |
 | `guestbook` | 7 个宽度下的列数、卡片不重叠、最新在左上、DOM 顺序、昵称→头像预览 |
+| `i18n` | 中英切换与持久化、meta/导航/主题/时间线/留言板文案、留言翻译缓存与原文切换、排队/退避/失败重试、分页、标签翻译、404 双语 |
 | `theme` | 八套配色的类 / 属性 / 选中态 / meta / 持久化、毛玻璃一致性、右键目录展开、菜单交互、子页继承、花朵生成 |
 | `interaction` | 菜单开合与 Esc / Tab 移出、时间线折叠、日期与圆点对齐 |
+| `notfound` | 404 建议算法与中英文案 |
 
 推送 master 后 `.github/workflows/checks.yml` 会在 CI 里再跑一遍。
 

@@ -2,6 +2,8 @@
 (function () {
 	"use strict";
 
+	if (window.CeleI18n && window.CeleI18n.apply) window.CeleI18n.apply();
+
 	/* 关闭浏览器滚动位置自动恢复，刷新统一回到顶部，避免被残留位置/锚点带偏 */
 	try {
 		if ("scrollRestoration" in history) {
@@ -155,16 +157,12 @@
 		}, 2000);
 	}
 
-	/* 彩蛋：只有"情感"标签可触发，随机弹一句告白 */
-	var loveTips = [
-		{ t: "请你带着我的祝福，继续向前走吧！", f: "" },
-	];
-	var tags = Array.prototype.slice.call(document.querySelectorAll(".tag"));
-	tags.forEach(function (t) {
-		if (t.textContent.trim() !== "情感") return;
-		t.addEventListener("click", function () {
-			var item = loveTips[Math.floor(Math.random() * loveTips.length)];
-			showTip(item.t, item.f);
+	/* 彩蛋：只有带 data-egg="emotion" 的标签可触发（用属性定位，不依赖翻译后的文字） */
+	var eggTags = Array.prototype.slice.call(document.querySelectorAll('[data-egg="emotion"]'));
+	eggTags.forEach(function (el) {
+		el.addEventListener("click", function () {
+			var i18n = window.CeleI18n;
+			showTip(i18n && i18n.t ? i18n.t("egg.love") : "请你带着我的祝福，继续向前走吧！");
 		});
 	});
 })();
@@ -180,7 +178,8 @@
 
 	var tip = document.createElement("div");
 	tip.id = "welcome";
-	tip.textContent = "欢迎光临ヾ(≧▽≦*)o";
+	var i18n = window.CeleI18n;
+	tip.textContent = i18n && i18n.t ? i18n.t("welcome") : "欢迎光临ヾ(≧▽≦*)o";
 	tip.style.cssText =
 		"position:fixed;top:64px;left:50%;transform:translateX(-50%);" +
 		"background:var(--accent-light,#efe);color:var(--accent-deep,#1f5b8a);" +
@@ -240,10 +239,20 @@
 		});
 	}
 
+	var i18n = window.CeleI18n;
+
 	function sync() {
 		markActive(modeSegs, "data-theme", theme.mode);
 		markActive(colorSegs, "data-color", theme.color);
-		trigger.setAttribute("title", "主题：" + MODE_TEXT[theme.mode] + " · " + COLOR_TEXT[theme.color]);
+		var modeText = MODE_TEXT[theme.mode];
+		var colorText = COLOR_TEXT[theme.color];
+		var title = "主题：" + modeText + " · " + colorText;
+		if (i18n && i18n.t) {
+			modeText = i18n.t("theme." + theme.mode);
+			colorText = i18n.t("theme." + theme.color);
+			title = i18n.t("theme.title", { mode: modeText, color: colorText });
+		}
+		trigger.setAttribute("title", title);
 	}
 
 	trigger.addEventListener("click", function (e) {
@@ -298,6 +307,7 @@
 
 	/* 系统深浅色变化时只影响实际配色，不改变所选模式，但仍同步一次图标说明 */
 	theme.onChange(sync);
+	if (i18n && i18n.onChange) i18n.onChange(sync);
 	sync();
 })();
 
@@ -310,14 +320,54 @@
 	if (!toggle || !list) return;
 
 	var label = toggle.querySelector(".story-toggle-label");
+	var i18n = window.CeleI18n;
+
+	function labelText(open) {
+		if (i18n && i18n.t) return i18n.t(open ? "story.collapse" : "story.expand");
+		return open ? "收起时间线" : "展开时间线";
+	}
+
+	function syncLabel(open) {
+		if (!label) return;
+		label.setAttribute("data-i18n", open ? "story.collapse" : "story.expand");
+		label.textContent = labelText(open);
+	}
 
 	function setOpen(open) {
 		list.classList.toggle("is-collapsed", !open);
 		toggle.setAttribute("aria-expanded", open ? "true" : "false");
-		if (label) label.textContent = open ? "收起时间线" : "展开时间线";
+		syncLabel(open);
 	}
 
 	toggle.addEventListener("click", function () {
 		setOpen(list.classList.contains("is-collapsed"));
 	});
+	if (i18n && i18n.onChange) {
+		i18n.onChange(function () {
+			syncLabel(toggle.getAttribute("aria-expanded") === "true");
+		});
+	}
+})();
+
+/* 导航里的语言切换按钮：文案与 aria 跟随当前语言，点击在中 / 英之间切换 */
+(function () {
+	"use strict";
+
+	var i18n = window.CeleI18n;
+	var toggle = document.getElementById("lang-toggle");
+	if (!i18n || !toggle) return;
+
+	function syncLangButton() {
+		var description = i18n.t("lang.aria");
+		toggle.textContent = i18n.t("lang.button");
+		toggle.setAttribute("aria-label", description);
+		toggle.setAttribute("title", description);
+		toggle.setAttribute("lang", i18n.lang === "zh" ? "zh-CN" : "en");
+	}
+
+	toggle.addEventListener("click", function () {
+		i18n.setLang(i18n.lang === "zh" ? "en" : "zh");
+	});
+	i18n.onChange(syncLangButton);
+	syncLangButton();
 })();

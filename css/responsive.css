@@ -23,3 +23,26 @@
 		gap: 14px;
 	}
 }
+
+/* 窄屏下英文导航更长：收紧间距和字号，避免导航按钮溢出屏幕 */
+@media (max-width: 520px){
+	.nav{
+		padding: 0 12px;
+	}
+	.nav-logo{
+		gap: 6px;
+		font-size: 0.95rem;
+		white-space: nowrap;
+	}
+	.nav-links{
+		gap: 9px;
+	}
+	.nav-links a{
+		font-size: 0.8rem;
+		white-space: nowrap;
+	}
+	.nav-lang-btn{
+		padding: 5px 8px;
+		font-size: 0.72rem;
+	}
+}

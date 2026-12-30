@@ -12,6 +12,7 @@
     <link rel="icon" href="/images/flower.p.min.svg" type="image/svg+xml">
     <link rel="sitemap" type="application/xml" href="/sitemap.xml">
     <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js"></script>
 </head>
 <body>
     <div class="container page-wrap">
@@ -19,13 +20,13 @@
         <h1 id="error_h1">404</h1>
         <div class="error_info">
             <p class="error_row">
-                <span class="error_label">你访问的地址</span>
+                <span class="error_label" data-i18n="nf.label">你访问的地址</span>
                 <span id="error_a"></span>
             </p>
             <p id="error_suggest" class="error_row" hidden aria-live="polite"></p>
-            <p class="error_tip">地址可能拼错了，也可能页面已经搬走了。</p>
+            <p class="error_tip" data-i18n="nf.tip">地址可能拼错了，也可能页面已经搬走了。</p>
         </div>
-        <p><a class="back" href="/">主页</a></p>
+        <p><a class="back" href="/" data-i18n="nf.home">主页</a></p>
     </main>
     <footer class="footer">
         <div class="footer-line">

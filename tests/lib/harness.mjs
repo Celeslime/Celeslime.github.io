@@ -42,6 +42,85 @@ export async function start(options = {}) {
 		const errors = [];
 		const paused = [];
 
+		/* 留言与翻译的 mock 状态（每个页面独立）。
+		 * translations.mode:
+		 *   done       —— 每个 id 立即给出译文（默认）
+		 *   pending    —— 全部 pending，retryAfterMs=translations.retryMs（测自动重试）
+		 *   queue-once —— 第一次只完成前 3 条，其余 pending(0)（测连续跟进）
+		 *   error      —— HTTP 500（测失败降级与稍后重试） */
+		const commentsData = JSON.parse(fixtures.comments);
+		const translations = {
+			mode: "done",
+			retryMs: 300,
+			calls: [],
+			queueUsed: false,
+			reset() {
+				this.mode = "done";
+				this.retryMs = 300;
+				this.calls.length = 0;
+				this.queueUsed = false;
+			}
+		};
+
+		function detectLang(text) {
+			const s = text == null ? "" : String(text);
+			const cjk = (s.match(/[\u3400-\u9fff]/g) || []).length;
+			const latin = (s.match(/[A-Za-z]/g) || []).length;
+			if (!cjk && !latin) return "und";
+			return cjk * 3 >= latin ? "zh" : "en";
+		}
+
+		function translationFor(id, to) {
+			const c = commentsData.comments.find((x) => x.id === id);
+			if (!c) return { id, status: "missing" };
+			const lang = c.lang || detectLang(c.text);
+			if (lang === to) return { id, status: "same", lang };
+			if (lang === "und") return { id, status: "same", lang };
+			return { id, status: "done", lang: to, text: "[" + to.toUpperCase() + " translation] " + c.text };
+		}
+
+		function fulfillTranslation(p) {
+			let body = {};
+			try { body = JSON.parse(p.request.postData || "{}"); } catch (e) {}
+			const ids = Array.isArray(body.ids) ? body.ids : [];
+			const to = body.to;
+			translations.calls.push({ ids: ids.slice(), to });
+			let code = 200;
+			let payload;
+			if (translations.mode === "error") {
+				code = 500;
+				payload = { ok: false, error: "mock failure" };
+			} else {
+				let results;
+				if (translations.mode === "pending") {
+					results = ids.map((id) => ({ id, status: "pending", retryAfterMs: translations.retryMs }));
+				} else if (translations.mode === "queue-once" && !translations.queueUsed) {
+					translations.queueUsed = true;
+					results = ids.map((id, i) =>
+						i < 3 ? translationFor(id, to) : { id, status: "pending", retryAfterMs: 0 }
+					);
+				} else {
+					results = ids.map((id) => translationFor(id, to));
+				}
+				payload = { ok: true, to, results };
+			}
+			const origin = p.request.headers.Origin || p.request.headers.origin || "*";
+			const headers = [
+				{ name: "Content-Type", value: "application/json; charset=utf-8" },
+				{ name: "Access-Control-Allow-Origin", value: origin },
+				{ name: "Access-Control-Allow-Credentials", value: "true" },
+				{ name: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
+				{ name: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
+				{ name: "Vary", value: "Origin" }
+			];
+			send("Fetch.fulfillRequest", {
+				requestId: p.requestId,
+				responseCode: code,
+				responseHeaders: headers,
+				body: Buffer.from(JSON.stringify(payload), "utf8").toString("base64")
+			}).catch(() => {});
+		}
+
 		ws.onmessage = (ev) => {
 			const msg = JSON.parse(ev.data);
 			if (msg.id && pending.has(msg.id)) {
@@ -67,23 +146,40 @@ export async function start(options = {}) {
 				ws.send(JSON.stringify({ id, method, params }));
 			});
 
-		/* 把 API 请求排空（mock 留言与访问量），其它请求继续。
+		/* 把 API 请求排空（mock 留言、翻译与访问量），其它请求继续。
 		 * stats 用的是 credentials:include，所以 Access-Control-Allow-Origin 必须回显 Origin。 */
 		const pump = setInterval(() => {
 			while (paused.length) {
 				const p = paused.shift();
 				const isComments = p.request.url.includes("/api/comments");
-				const body = isComments ? fixtures.comments : JSON.stringify({ ok: true, total: 1234 });
+				const isTranslations = p.request.url.includes("/api/translations");
+				if (isTranslations && p.request.method !== "OPTIONS") {
+					fulfillTranslation(p);
+					continue;
+				}
 				const origin = p.request.headers.Origin || p.request.headers.origin || "*";
+				const headers = [
+					{ name: "Content-Type", value: "application/json; charset=utf-8" },
+					{ name: "Access-Control-Allow-Origin", value: origin },
+					{ name: "Access-Control-Allow-Credentials", value: "true" },
+					{ name: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
+					{ name: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
+					{ name: "Vary", value: "Origin" }
+				];
+				if (p.request.method === "OPTIONS") {
+					send("Fetch.fulfillRequest", {
+						requestId: p.requestId,
+						responseCode: 204,
+						responseHeaders: headers,
+						body: ""
+					}).catch(() => {});
+					continue;
+				}
+				const body = isComments ? JSON.stringify(commentsData) : JSON.stringify({ ok: true, total: 1234 });
 				send("Fetch.fulfillRequest", {
 					requestId: p.requestId,
 					responseCode: 200,
-					responseHeaders: [
-						{ name: "Content-Type", value: "application/json; charset=utf-8" },
-						{ name: "Access-Control-Allow-Origin", value: origin },
-						{ name: "Access-Control-Allow-Credentials", value: "true" },
-						{ name: "Vary", value: "Origin" }
-					],
+					responseHeaders: headers,
 					body: Buffer.from(body, "utf8").toString("base64")
 				}).catch(() => {});
 			}
@@ -97,7 +193,7 @@ export async function start(options = {}) {
 			});
 			if (r.exceptionDetails) {
 				const d = r.exceptionDetails;
-				throw new Error(d.exception?.description || d.text);
+				throw new Error((d.exception?.description || d.text) + " :: " + expression.slice(0, 260));
 			}
 			return r.result.value;
 		};
@@ -109,6 +205,7 @@ export async function start(options = {}) {
 		await send("Fetch.enable", {
 			patterns: [
 				{ urlPattern: "*cele-api.pages.dev/api/comments*", requestStage: "Request" },
+				{ urlPattern: "*cele-api.pages.dev/api/translations*", requestStage: "Request" },
 				{ urlPattern: "*cele-api.pages.dev/api/stats*", requestStage: "Request" }
 			]
 		});
@@ -122,18 +219,26 @@ export async function start(options = {}) {
 			send,
 			evaluate,
 			errors,
+			translations,
+			/* 替换 mock 留言数据（例如加入英文原文测试英译中） */
+			setComments(list) {
+				commentsData.comments = list;
+			},
 			/* 进页面 → 写 localStorage → 重载，保证主题在首次绘制时就正确 */
 			async load(pathname, storage = {}) {
 				await send("Page.navigate", { url: server.url + pathname });
 				await wait(700);
 				await evaluate(`
 					localStorage.clear();
-					${Object.entries(storage)
+					${Object.entries({ lang: "zh", ...storage })
 						.map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`)
 						.join("\n")}
 					localStorage.setItem("vis", "1");
 					return 1;
 				`);
+				/* 首次导航时页面可能还沿用上一个页面留下的语言，重新装载前清掉翻译 mock 记录 */
+				translations.calls.length = 0;
+				translations.queueUsed = false;
 				await send("Page.reload", { ignoreCache: true });
 				await wait(900);
 			},

@@ -2,9 +2,9 @@
 <html lang="zh-cn">
 <head>
 	<meta charset="utf-8">
-	<title>Cele 的小站 - 随心情写的代码与小应用 | CeleSlime</title>
+	<title data-i18n="meta.title">Cele 的小站 - 随心情写的代码与小应用 | CeleSlime</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1"/>
-	<meta name="description" content="CeleSlime 的个人主页：考研英语词汇查询、游戏计算器等随心情写的小应用与算法实验。"/>
+	<meta name="description" content="CeleSlime 的个人主页：考研英语词汇查询、游戏计算器等随心情写的小应用与算法实验。" data-i18n-attr="content:meta.description"/>
 	<meta name="robots" content="index,follow">
 	<meta name="theme-color" content="#0e1a26">
 	<meta name="msvalidate.01" content="9E146FACA16B3EA2D0286ECB0BEDF4D8" />
@@ -21,19 +21,19 @@
 
 	<!-- Open Graph（QQ、抖音、小红书等社交分享卡片） -->
 	<meta property="og:type" content="website">
-	<meta property="og:site_name" content="Cele 的小站">
-	<meta property="og:title" content="Cele 的小站 - 随心情写的代码与小应用">
-	<meta property="og:description" content="考研英语词汇查询、游戏计算器等随心情写的小应用。">
+	<meta property="og:site_name" content="Cele 的小站" data-i18n-attr="content:meta.site_name">
+	<meta property="og:title" content="Cele 的小站 - 随心情写的代码与小应用" data-i18n-attr="content:meta.og_title">
+	<meta property="og:description" content="考研英语词汇查询、游戏计算器等随心情写的小应用。" data-i18n-attr="content:meta.og_description">
 	<meta property="og:url" content="https://celeslime.github.io/">
 	<meta property="og:image" content="https://celeslime.github.io/images/og-cover.png">
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
-	<meta property="og:locale" content="zh_CN">
+	<meta property="og:locale" content="zh_CN" data-i18n-attr="content:meta.og_locale">
 
 	<!-- Twitter / X Card -->
 	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Cele 的小站 - 随心情写的代码与小应用">
-	<meta name="twitter:description" content="考研英语词汇查询、游戏计算器等随心情写的小应用。">
+	<meta name="twitter:title" content="Cele 的小站 - 随心情写的代码与小应用" data-i18n-attr="content:meta.og_title">
+	<meta name="twitter:description" content="考研英语词汇查询、游戏计算器等随心情写的小应用。" data-i18n-attr="content:meta.og_description">
 	<meta name="twitter:image" content="https://celeslime.github.io/images/og-cover.png">
 
 	<!-- 结构化数据：让搜索引擎把本站识别为个人主页 -->
@@ -75,72 +75,75 @@
 	</script>
 	<!-- 主题（深浅色 / 配色）在首次绘制前套用，避免刷新闪一下浅色 -->
 	<script src="./js/theme.js"></script>
+	<!-- 界面语言（中文 / English）也尽早确定，静态文案随 DOMContentLoaded 替换 -->
+	<script src="./js/i18n.js"></script>
 </head>
 <body id="top">
 
 	<nav class="nav">
 		<a class="nav-logo" href="#top">
-			<span class="flower-badge" role="img" aria-label="Cele 的小站"><span class="flower-mark"></span></span>
+			<span class="flower-badge" role="img" aria-label="Cele 的小站" data-i18n-attr="aria-label:nav.logo_aria"><span class="flower-mark"></span></span>
 			<span>Cele</span>
 		</a>
 		<div class="nav-links">
-			<a href="#apps">小应用</a>
-			<a href="#domains">领域</a>
-			<a href="#guestbook">留言</a>
+			<a href="#apps" data-i18n="nav.apps">小应用</a>
+			<a href="#domains" data-i18n="nav.domains">领域</a>
+			<a href="#guestbook" data-i18n="nav.guestbook">留言</a>
 			<div class="theme-menu" id="theme-menu">
-				<button type="button" id="theme-trigger" class="nav-theme-btn" aria-label="主题设置" aria-haspopup="dialog" aria-expanded="false">
+				<button type="button" id="theme-trigger" class="nav-theme-btn" aria-label="主题设置" data-i18n-attr="aria-label:nav.theme_aria" aria-haspopup="dialog" aria-expanded="false">
 					<svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
 					<svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.4A8.6 8.6 0 0 1 9.6 3.6a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
 				</button>
-				<div class="theme-menu-dropdown" role="dialog" aria-label="主题设置">
+				<div class="theme-menu-dropdown" role="dialog" aria-label="主题设置" data-i18n-attr="aria-label:theme.dialog_aria">
 					<div class="theme-menu-panel">
 						<div class="theme-field">
-							<span class="theme-field-label" id="theme-mode-label">模式</span>
+							<span class="theme-field-label" id="theme-mode-label" data-i18n="theme.mode">模式</span>
 							<div class="theme-segmented" role="radiogroup" aria-labelledby="theme-mode-label">
-								<button type="button" class="theme-seg" data-theme="light" role="radio" aria-checked="false">浅色</button>
-								<button type="button" class="theme-seg" data-theme="dark" role="radio" aria-checked="false">深色</button>
-								<button type="button" class="theme-seg" data-theme="system" role="radio" aria-checked="false">跟随系统</button>
+								<button type="button" class="theme-seg" data-theme="light" role="radio" aria-checked="false" data-i18n="theme.light">浅色</button>
+								<button type="button" class="theme-seg" data-theme="dark" role="radio" aria-checked="false" data-i18n="theme.dark">深色</button>
+								<button type="button" class="theme-seg" data-theme="system" role="radio" aria-checked="false" data-i18n="theme.system">跟随系统</button>
 							</div>
 						</div>
 						<div class="theme-field">
-							<span class="theme-field-label" id="theme-color-label">配色</span>
+							<span class="theme-field-label" id="theme-color-label" data-i18n="theme.color">配色</span>
 							<div class="theme-segmented theme-segmented--colors" role="radiogroup" aria-labelledby="theme-color-label">
 								<button type="button" class="theme-seg" data-color="blue" role="radio" aria-checked="false">
-									<span class="theme-color-dot blue"></span>海盐蓝
+									<span class="theme-color-dot blue"></span><span data-i18n="theme.blue">海盐蓝</span>
 								</button>
 								<button type="button" class="theme-seg" data-color="green" role="radio" aria-checked="false">
-									<span class="theme-color-dot green"></span>青提绿
+									<span class="theme-color-dot green"></span><span data-i18n="theme.green">青提绿</span>
 								</button>
 								<button type="button" class="theme-seg" data-color="pink" role="radio" aria-checked="false">
-									<span class="theme-color-dot pink"></span>玫瑰粉
+									<span class="theme-color-dot pink"></span><span data-i18n="theme.pink">玫瑰粉</span>
 								</button>
 								<button type="button" class="theme-seg" data-color="black" role="radio" aria-checked="false">
-									<span class="theme-color-dot black"></span>曜石黑
+									<span class="theme-color-dot black"></span><span data-i18n="theme.black">曜石黑</span>
 								</button>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
+			<button type="button" id="lang-toggle" class="nav-lang-btn" aria-label="Switch to English（切换到英文）" title="Switch to English（切换到英文）">EN</button>
 		</div>
 	</nav>
 
 	<header class="hero">
 		<div class="hero-inner">
-			<span class="profile-badge" id="profile" role="img" aria-label="CeleSlime 的个人头像（花朵标志）"><span class="flower-mark"></span></span>
-			<h1 id="name">欢迎回到 Cele 的小站</h1>
-			<p id="slogan">随心情写的代码 · 胡思乱想</p>
+			<span class="profile-badge" id="profile" role="img" aria-label="CeleSlime 的个人头像（花朵标志）" data-i18n-attr="aria-label:hero.avatar_aria"><span class="flower-mark"></span></span>
+			<h1 id="name" data-i18n="hero.title">欢迎回到 Cele 的小站</h1>
+			<p id="slogan" data-i18n="hero.slogan">随心情写的代码 · 胡思乱想</p>
 			<div id="social">
 				<a href="https://github.com/Celeslime" aria-label="GitHub" target="_blank" rel="noopener">
 					<svg fill="currentColor" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
 				</a>
-				<a href="https://qm.qq.com/q/eyJf9ycfDM" aria-label="QQ：1575989756" target="_blank" title="点击跳转至 QQ">
+				<a href="https://qm.qq.com/q/eyJf9ycfDM" aria-label="QQ：1575989756" target="_blank" title="点击跳转至 QQ" data-i18n-attr="aria-label:hero.qq_aria;title:hero.qq_title">
 					<svg role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>QQ</title><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg>
 				</a>
-				<a href="https://music.163.com/#/user/home?id=1384117962" aria-label="网易云音乐" target="_blank" title="网易云音乐主页">
+				<a href="https://music.163.com/#/user/home?id=1384117962" aria-label="网易云音乐" target="_blank" title="网易云音乐主页" data-i18n-attr="aria-label:hero.music_aria;title:hero.music_title">
 					<svg role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>网易云音乐</title><path d="M13.046 9.388a3.919 3.919 0 0 0-.66.19c-.809.312-1.447.991-1.666 1.775a2.269 2.269 0 0 0-.074.81c.048.546.333 1.05.764 1.35a1.483 1.483 0 0 0 2.01-.286c.406-.531.355-1.183.24-1.636-.098-.387-.22-.816-.345-1.249a64.76 64.76 0 0 1-.269-.954zm-.82 10.07c-3.984 0-7.224-3.24-7.224-7.223 0-.98.226-3.02 1.884-4.822A7.188 7.188 0 0 1 9.502 5.6a.792.792 0 1 1 .587 1.472 5.619 5.619 0 0 0-2.795 2.462 5.538 5.538 0 0 0-.707 2.7 5.645 5.645 0 0 0 5.638 5.638c1.844 0 3.627-.953 4.542-2.428 1.042-1.68.772-3.931-.627-5.238a3.299 3.299 0 0 0-1.437-.777c.172.589.334 1.18.494 1.772.284 1.12.1 2.181-.519 2.989-.39.51-.956.888-1.592 1.064a3.038 3.038 0 0 1-2.58-.44 3.45 3.45 0 0 1-1.44-2.514c-.04-.467.002-.93.128-1.376.35-1.256 1.356-2.339 2.622-2.826a5.5 5.5 0 0 1 .823-.246l-.134-.505c-.37-1.371.25-2.579 1.547-3.007.329-.109.68-.145 1.025-.105.792.09 1.476.592 1.709 1.023.258.507-.096 1.153-.706 1.153a.788.788 0 0 1-.54-.213c-.088-.08-.163-.174-.259-.247a.825.825 0 0 0-.632-.166.807.807 0 0 0-.634.551c-.056.191-.031.406.02.595.07.256.159.597.217.82 1.11.098 2.162.54 2.97 1.296 1.974 1.844 2.35 4.886.892 7.233-1.197 1.93-3.509 3.177-5.889 3.177zM0 12c0 6.627 5.373 12 12 12s12-5.373 12-12S18.627 0 12 0 0 5.373 0 12Z"/></svg>
 				</a>
-				<a href="https://www.douyin.com/user/MS4wLjABAAAAMd52wMNy_olSUaZbWnu4pY9memX1aupeBtLPZsAHyXKukIUugus24aseo2TCbiyh" aria-label="抖音" target="_blank" title="抖音主页">
+				<a href="https://www.douyin.com/user/MS4wLjABAAAAMd52wMNy_olSUaZbWnu4pY9memX1aupeBtLPZsAHyXKukIUugus24aseo2TCbiyh" aria-label="抖音" target="_blank" title="抖音主页" data-i18n-attr="aria-label:hero.douyin_aria;title:hero.douyin_title">
 					<svg role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>抖音</title><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
 				</a>
 			</div>
@@ -151,193 +154,197 @@
 
 		<section class="card-section" id="apps" data-nav="apps">
 			<div class="section-head">
-				<h2 class="section-title">小应用</h2>
-				<p class="section-sub">背单词、算面板、玩点没用的，都在这里</p>
+				<h2 class="section-title" data-i18n="apps.title">小应用</h2>
+				<p class="section-sub" data-i18n="apps.sub">背单词、算面板、玩点没用的，都在这里</p>
 			</div>
 			<div class="grid">
 				<a class="tile" href="5500" target="_blank" rel="noopener">
 					<div class="tile-top">
-						<span class="tile_title">📖 考研英语词汇 · 5500</span>
-						<span class="badge">学习</span>
+						<span class="tile_title" data-i18n="apps.5500_title">📖 考研英语词汇 · 5500</span>
+						<span class="badge" data-i18n="apps.5500_badge">学习</span>
 					</div>
-					<p class="tile_desc">考研 5500 词的查询、联想与朗读</p>
-					<p class="tile_story">3500词汇升级，给自己做的查询工具</p>
+					<p class="tile_desc" data-i18n="apps.5500_desc">考研 5500 词的查询、联想与朗读</p>
+					<p class="tile_story" data-i18n="apps.5500_story">3500词汇升级，给自己做的查询工具</p>
 				</a>
 				<a class="tile" href="https://celeslime.github.io/simcity/" target="_blank" rel="noopener">
 					<div class="tile-top">
-						<span class="tile_title">🏙️ 模拟城市计算器 · simcity</span>
-						<span class="badge">游戏</span>
+						<span class="tile_title" data-i18n="apps.simcity_title">🏙️ 模拟城市计算器 · simcity</span>
+						<span class="badge" data-i18n="apps.simcity_badge">游戏</span>
 					</div>
-					<p class="tile_desc">单纯形算法 · 游戏模拟城市工具</p>
-					<p class="tile_story">想看看数学能不能帮我把城市经营得更好</p>
+					<p class="tile_desc" data-i18n="apps.simcity_desc">单纯形算法 · 游戏模拟城市工具</p>
+					<p class="tile_story" data-i18n="apps.simcity_story">想看看数学能不能帮我把城市经营得更好</p>
 				</a>
 				<a class="tile" href="syw" target="_blank" rel="noopener">
 					<div class="tile-top">
-						<span class="tile_title">🎮 原神面板计算器 · syw</span>
-						<span class="badge">游戏</span>
+						<span class="tile_title" data-i18n="apps.syw_title">🎮 原神面板计算器 · syw</span>
+						<span class="badge" data-i18n="apps.syw_badge">游戏</span>
 					</div>
-					<p class="tile_desc">拉格朗日方程 · 早期算法探索</p>
-					<p class="tile_story">算法入门时的第一块试验田</p>
+					<p class="tile_desc" data-i18n="apps.syw_desc">拉格朗日方程 · 早期算法探索</p>
+					<p class="tile_story" data-i18n="apps.syw_story">算法入门时的第一块试验田</p>
 				</a>
 				<a class="tile" href="creepy-monitor" target="_blank" rel="noopener">
 					<div class="tile-top">
-						<span class="tile_title">🎧 隔墙有耳 · creepy-monitor</span>
-						<span class="badge">玩具</span>
+						<span class="tile_title" data-i18n="apps.creepy_title">🎧 隔墙有耳 · creepy-monitor</span>
+						<span class="badge" data-i18n="apps.creepy_badge">玩具</span>
 					</div>
-					<p class="tile_desc">网易云听歌排行：补真实次数与今日增量</p>
-					<p class="tile_story">想让排行榜把记着的次数说出来</p>
+					<p class="tile_desc" data-i18n="apps.creepy_desc">网易云听歌排行：补真实次数与今日增量</p>
+					<p class="tile_story" data-i18n="apps.creepy_story">想让排行榜把记着的次数说出来</p>
 				</a>
 				<a class="tile" href="flower" target="_blank" rel="noopener">
 					<div class="tile-top">
-						<span class="tile_title">🌸 花生成器 · flower</span>
-						<span class="badge">玩具</span>
+						<span class="tile_title" data-i18n="apps.flower_title">🌸 花生成器 · flower</span>
+						<span class="badge" data-i18n="apps.flower_badge">玩具</span>
 					</div>
-					<p class="tile_desc">极坐标曲线花朵头像 · 在线导出头像</p>
-					<p class="tile_story">主页的头像和蓝白配色，都是它画出来的</p>
+					<p class="tile_desc" data-i18n="apps.flower_desc">极坐标曲线花朵头像 · 在线导出头像</p>
+					<p class="tile_story" data-i18n="apps.flower_story">主页的头像和蓝白配色，都是它画出来的</p>
 				</a>
 				<a class="tile" href="alpha-recon" target="_blank" rel="noopener">
 					<div class="tile-top">
-						<span class="tile_title">🧪 Alpha 反推 · alpha-recon</span>
-						<span class="badge">玩具</span>
+						<span class="tile_title" data-i18n="apps.alpha_title">🧪 Alpha 反推 · alpha-recon</span>
+						<span class="badge" data-i18n="apps.alpha_badge">玩具</span>
 					</div>
-					<p class="tile_desc">灰度叠色反推前景灰度与透明通道</p>
-					<p class="tile_story">从两张叠黑 / 叠白图里，把透明通道找回来</p>
+					<p class="tile_desc" data-i18n="apps.alpha_desc">灰度叠色反推前景灰度与透明通道</p>
+					<p class="tile_story" data-i18n="apps.alpha_story">从两张叠黑 / 叠白图里，把透明通道找回来</p>
 				</a>
 			</div>
 
-			<p class="apps-wip">还在做：对话树、3D char Render</p>
+			<p class="apps-wip" data-i18n="apps.wip">还在做：对话树、3D char Render</p>
 		</section>
 
 		<section class="card-section" data-nav="domains" id="domains">
 			<div class="section-head">
-				<h2 class="section-title">领域与兴趣</h2>
-				<p class="section-sub">一些常折腾的方向</p>
+				<h2 class="section-title" data-i18n="domains.title">领域与兴趣</h2>
+				<p class="section-sub" data-i18n="domains.sub">一些常折腾的方向</p>
 			</div>
 			<div class="tags">
-				<span class="tag">Web 前端</span>
+				<span class="tag" data-i18n="domains.web">Web 前端</span>
 				<span class="tag">JavaScript</span>
 				<span class="tag">Python</span>
-				<span class="tag">单片机 / 嵌入式</span>
-				<span class="tag">FPGA / 数字逻辑</span>
-				<span class="tag">电路仿真</span>
-				<span class="tag">AI / 数据处理</span>
-				<span class="tag">自动化 / 控制</span>
-				<span class="tag">游戏数据</span>
-				<span class="tag">生活哲学</span>
-				<span class="tag">情绪 / 认知幻觉</span>
-				<span class="tag">情感</span>
+				<span class="tag" data-i18n="domains.mcu">单片机 / 嵌入式</span>
+				<span class="tag" data-i18n="domains.fpga">FPGA / 数字逻辑</span>
+				<span class="tag" data-i18n="domains.circuit">电路仿真</span>
+				<span class="tag" data-i18n="domains.ai">AI / 数据处理</span>
+				<span class="tag" data-i18n="domains.control">自动化 / 控制</span>
+				<span class="tag" data-i18n="domains.gamedata">游戏数据</span>
+				<span class="tag" data-i18n="domains.philosophy">生活哲学</span>
+				<span class="tag" data-i18n="domains.emotion_ill">情绪 / 认知幻觉</span>
+				<span class="tag" data-i18n="domains.emotion" data-egg="emotion">情感</span>
 			</div>
 		</section>
 
 		<section class="card-section" id="story" data-nav="story">
 			<div class="section-head">
-				<h2 class="section-title">关于</h2>
-				<p class="section-sub">为什么存在，又长成了什么样</p>
+				<h2 class="section-title" data-i18n="story.title">关于</h2>
+				<p class="section-sub" data-i18n="story.sub">为什么存在，又长成了什么样</p>
 			</div>
 			<ol class="timeline-list is-collapsed" id="story-timeline">
 							<li>
 								<div class="tl-body tl-about">
-									<p>这里的东西大多不是规划出来的——先是一行背单词时顺手写的代码，再是一个睡不着时冒出来的念头。它们不解决什么大事，只是把「我最近在想什么」如实放出来。</p>
-									<p>如果你只是路过，欢迎慢慢逛；留言板会认真听你说。</p>
-									<button class="story-toggle" id="story-toggle" type="button" aria-expanded="false" aria-controls="story-timeline"><span class="story-toggle-label">展开时间线</span></button>
+									<p data-i18n="story.p1">这里的东西大多不是规划出来的——先是一行背单词时顺手写的代码，再是一个睡不着时冒出来的念头。它们不解决什么大事，只是把「我最近在想什么」如实放出来。</p>
+									<p data-i18n="story.p2">如果你只是路过，欢迎慢慢逛；留言板会认真听你说。</p>
+									<button class="story-toggle" id="story-toggle" type="button" aria-expanded="false" aria-controls="story-timeline"><span class="story-toggle-label" data-i18n="story.expand">展开时间线</span></button>
 								</div>
 							</li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2020-03</span>
-								<div class="tl-title">站落成</div>
-								<p class="tl-text">第一版主页只是一张静态页：把文件传上 GitHub Pages，剩下的交给时间。</p>
+								<div class="tl-title" data-i18n="story.t1_title">站落成</div>
+								<p class="tl-text" data-i18n="story.t1_text">第一版主页只是一张静态页：把文件传上 GitHub Pages，剩下的交给时间。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2020-04</span>
-								<div class="tl-title">高考词汇 · 3500</div>
-								<p class="tl-text">第一个认真做的 web 效率应用。</p>
+								<div class="tl-title" data-i18n="story.t2_title">高考词汇 · 3500</div>
+								<p class="tl-text" data-i18n="story.t2_text">第一个认真做的 web 效率应用。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2020-05</span>
-								<div class="tl-title">网易云音乐优化</div>
-								<p class="tl-text">随手折腾的浏览器脚本，算是 2020 年留下的一点痕迹。</p>
+								<div class="tl-title" data-i18n="story.t3_title">网易云音乐优化</div>
+								<p class="tl-text" data-i18n="story.t3_text">随手折腾的浏览器脚本，算是 2020 年留下的一点痕迹。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2021-07</span>
-								<div class="tl-title">毕业蹭饭地图 · class-tri</div>
-								<p class="tl-text">给山师附中 2018 级 3 班做的毕业地图。信息保护，已停止公开展示。</p>
+								<div class="tl-title" data-i18n="story.t4_title">毕业蹭饭地图 · class-tri</div>
+								<p class="tl-text" data-i18n="story.t4_text">给山师附中 2018 级 3 班做的毕业地图。信息保护，已停止公开展示。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2022-01</span>
-								<div class="tl-title">原神面板 · syw</div>
-								<p class="tl-text">开始把算法搬进游戏里，拉格朗日方程是第一课。</p>
+								<div class="tl-title" data-i18n="story.t5_title">原神面板 · syw</div>
+								<p class="tl-text" data-i18n="story.t5_text">开始把算法搬进游戏里，拉格朗日方程是第一课。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2024-02</span>
-								<div class="tl-title">星球模拟 · universe</div>
-								<p class="tl-text">想看看万有引力自己能不能跑出秩序。</p>
+								<div class="tl-title" data-i18n="story.t6_title">星球模拟 · universe</div>
+								<p class="tl-text" data-i18n="story.t6_text">想看看万有引力自己能不能跑出秩序。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2024-03</span>
-								<div class="tl-title">考研词汇 · 5500</div>
-								<p class="tl-text">3500词汇升级，添加了更多功能。</p>
+								<div class="tl-title" data-i18n="story.t7_title">考研词汇 · 5500</div>
+								<p class="tl-text" data-i18n="story.t7_text">3500词汇升级，添加了更多功能。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2024-04</span>
-								<div class="tl-title">环形时钟 · timer</div>
-								<p class="tl-text">想做一只不像钟表的钟。</p>
+								<div class="tl-title" data-i18n="story.t8_title">环形时钟 · timer</div>
+								<p class="tl-text" data-i18n="story.t8_text">想做一只不像钟表的钟。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2024-05</span>
-								<div class="tl-title">模拟城市计算器 · simcity</div>
-								<p class="tl-text">想看看数学能不能帮我把城市经营得更好。</p>
+								<div class="tl-title" data-i18n="story.t9_title">模拟城市计算器 · simcity</div>
+								<p class="tl-text" data-i18n="story.t9_text">想看看数学能不能帮我把城市经营得更好。</p>
 							</div></li>
 							<li>
 								<div class="tl-body"><span class="tl-date">2026-08</span>
-								<div class="tl-title">花生成器 · flower</div>
-								<p class="tl-text">主页的头像、蓝白配色，都是它画出来的——站点开始长出它自己的样子。</p>
+								<div class="tl-title" data-i18n="story.t10_title">花生成器 · flower</div>
+								<p class="tl-text" data-i18n="story.t10_text">主页的头像、蓝白配色，都是它画出来的——站点开始长出它自己的样子。</p>
 							</div></li>
 							<li>
-								<div class="tl-body"><span class="tl-date">最近</span>
-								<div class="tl-title">主页翻新</div>
-								<p class="tl-text">有了留言板，也藏了一些只有点开才知道的小心思。</p>
+								<div class="tl-body"><span class="tl-date" data-i18n="story.t_last_date">最近</span>
+								<div class="tl-title" data-i18n="story.t11_title">主页翻新</div>
+								<p class="tl-text" data-i18n="story.t11_text">有了留言板，也藏了一些只有点开才知道的小心思。</p>
 							</div></li>
 			</ol>
 		</section>
 
 		<section class="card-section" id="guestbook" data-nav="guestbook">
 			<div class="section-head">
-				<h2 class="section-title">留言板</h2>
-				<p class="section-sub">随便聊聊 · 留言由 AI 自动回复</p>
+				<h2 class="section-title" data-i18n="gb.title">留言板</h2>
+				<p class="section-sub" data-i18n="gb.sub">随便聊聊 · 支持中英互译，我会认真看</p>
 				<button type="button" class="gb-owner-toggle" id="gb-owner-toggle" aria-expanded="false" aria-controls="gb-owner-panel">站长</button>
 			</div>
 			<div class="guestbook">
 				<div class="gb-owner-panel" id="gb-owner-panel" hidden>
-					<span class="gb-owner-title">站长模式</span>
-					<input type="password" id="gb-owner-token" placeholder="站长口令" autocomplete="current-password" aria-label="站长口令">
-					<button type="button" class="gb-owner-btn" id="gb-owner-login">进入</button>
-					<button type="button" class="gb-owner-btn" id="gb-owner-logout" hidden>退出</button>
+					<span class="gb-owner-title" data-i18n="gb.owner_title">站长模式</span>
+					<input type="password" id="gb-owner-token" placeholder="站长口令" autocomplete="current-password" aria-label="站长口令" data-i18n-attr="placeholder:gb.owner_token_ph;aria-label:gb.owner_token_ph">
+					<button type="button" class="gb-owner-btn" id="gb-owner-login" data-i18n="gb.owner_login">进入</button>
+					<button type="button" class="gb-owner-btn" id="gb-owner-logout" hidden data-i18n="gb.owner_logout">退出</button>
 					<span class="gb-owner-msg" id="gb-owner-msg" role="status"></span>
 				</div>
 				<form class="gb-form" id="comment-form">
 					<div class="gb-input-head">
 						<span class="gb-avatar-preview is-empty" id="gb-avatar-preview" aria-hidden="true"></span>
-						<input type="text" id="gb-name" placeholder="昵称（可选）" maxlength="20" autocomplete="nickname">
+						<input type="text" id="gb-name" placeholder="昵称（可选）" aria-label="昵称（可选）" maxlength="20" autocomplete="nickname" data-i18n-attr="placeholder:gb.name_ph;aria-label:gb.name_ph">
 					</div>
-					<textarea id="gb-text" rows="1" placeholder="Hi，欢迎来聊～ 这里会有人认真看你的留言 ✨ AI生成，请注意甄别。" maxlength="500" required></textarea>
+					<textarea id="gb-text" rows="1" placeholder="Hi，欢迎来聊～ 这里会有人认真看你的留言 ✨" maxlength="500" required data-i18n-attr="placeholder:gb.text_ph"></textarea>
 					<div class="gb-visibility" id="gb-visibility" hidden>
-						<span class="gb-visibility-label">可见范围</span>
-						<label><input type="radio" name="gb-visibility" value="public" checked> 公开</label>
-						<label><input type="radio" name="gb-visibility" value="self"> 仅自己</label>
-						<label><input type="radio" name="gb-visibility" value="hidden"> 隐藏</label>
+						<span class="gb-visibility-label" data-i18n="gb.vis">可见范围</span>
+						<label><input type="radio" name="gb-visibility" value="public" checked><span data-i18n="gb.vis_public">公开</span></label>
+						<label><input type="radio" name="gb-visibility" value="self"><span data-i18n="gb.vis_self">仅自己</span></label>
+						<label><input type="radio" name="gb-visibility" value="hidden"><span data-i18n="gb.vis_hidden">隐藏</span></label>
 					</div>
 					<div class="gb-btn-wrap">
 						<span class="gb-count" id="gb-count" aria-live="polite">0 / 500</span>
 						<button type="submit" class="gb-btn">
-							<span class="gb-btn-label">发布</span>
+							<span class="gb-btn-label" data-i18n="gb.post">发布</span>
 						</button>
 					</div>
 				</form>
 
 				<ul class="gb-list" id="comment-list"></ul>
-				<p class="gb-empty" id="comment-empty" title="点这里开始留言">
+				<div class="gb-list-foot" id="gb-list-foot" hidden>
+					<span class="gb-list-status" id="gb-list-status" role="status"></span>
+					<button type="button" class="gb-more-btn" id="gb-load-more" hidden data-i18n="gb.load_more">加载更多</button>
+				</div>
+				<p class="gb-empty" id="comment-empty" title="点这里开始留言" data-i18n-attr="title:gb.empty_title">
 					<span class="gb-empty-icon" aria-hidden="true">👋</span>
-					还没有留言，来抢沙发吧～
+					<span class="gb-empty-text" data-i18n="gb.empty">还没有留言，来抢沙发吧～</span>
 				</p>
 			</div>
 		</section>
@@ -345,8 +352,8 @@
 	</main>
 
 	<footer class="footer">
-		<div class="gb-stats" aria-label="访问统计">
-			<span>全站访问 <strong id="visits">–</strong> 次</span>
+		<div class="gb-stats" aria-label="访问统计" data-i18n-attr="aria-label:footer.stats_aria">
+			<span><span data-i18n="footer.visits_pre">全站访问</span> <strong id="visits">–</strong> <span data-i18n="footer.visits_post">次</span></span>
 		</div>
 		<div class="footer-line">
 		<svg class="footicon" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
@@ -356,13 +363,13 @@
 		</div>
 	</footer>
 
-	<nav class="side-dots" aria-label="分区导航">
+	<nav class="side-dots" aria-label="分区导航" data-i18n-attr="aria-label:side.nav_aria">
 		<div class="side-dots-rail">
 			<a href="#top" data-target="top" data-icon="" aria-label="Cele"></a>
-			<a href="#apps" data-target="apps" data-icon="" aria-label="小应用"></a>
-			<a href="#domains" data-target="domains" data-icon="" aria-label="领域与兴趣"></a>
-			<a href="#story" data-target="story" data-icon="" aria-label="关于"></a>
-			<a href="#guestbook" data-target="guestbook" data-icon="" aria-label="留言板"></a>
+			<a href="#apps" data-target="apps" data-icon="" aria-label="小应用" data-i18n-attr="aria-label:side.apps"></a>
+			<a href="#domains" data-target="domains" data-icon="" aria-label="领域与兴趣" data-i18n-attr="aria-label:side.domains"></a>
+			<a href="#story" data-target="story" data-icon="" aria-label="关于" data-i18n-attr="aria-label:side.story"></a>
+			<a href="#guestbook" data-target="guestbook" data-icon="" aria-label="留言板" data-i18n-attr="aria-label:side.guestbook"></a>
 		</div>
 	</nav>
 

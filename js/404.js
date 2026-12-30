@@ -140,14 +140,22 @@
 	}
 
 	/* 只展示建议，不替用户跳转 */
+	var lastBest = null;
+
+	function maybeLabel() {
+		var i18n = global.CeleI18n;
+		return i18n && i18n.t ? i18n.t("nf.maybe") : "你要找的可能是";
+	}
+
 	function showSuggestion(best) {
+		lastBest = best;
 		var box = document.getElementById("error_suggest");
 		if (!box) return;
 		box.textContent = "";
 
 		var label = document.createElement("span");
 		label.className = "suggest-label";
-		label.textContent = "你要找的可能是";
+		label.textContent = maybeLabel();
 
 		var link = document.createElement("a");
 		link.className = "suggest-link";
@@ -190,6 +198,12 @@
 		score: score,
 		pick: pick
 	};
+
+	if (global.CeleI18n && global.CeleI18n.onChange) {
+		global.CeleI18n.onChange(function () {
+			if (lastBest) showSuggestion(lastBest);
+		});
+	}
 
 	init();
 })(window);
