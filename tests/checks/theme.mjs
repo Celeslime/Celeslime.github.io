@@ -1,4 +1,5 @@
-/* 主题：默认值 / 持久化 / 八套配色 / 三处毛玻璃一致 / 花朵背景跟着配色走 / 子页面。
+/* 设置菜单里的主题：默认值 / 持久化 / 八套配色 / 三处毛玻璃一致 / 花朵背景跟着配色走 / 子页面；
+ * 设置面板同时承载外观与语言，统一设置入口的交互也在这里验证。
  * 断言值就是 css/base.css 里的设计 token，改配色时记得同步这里。 */
 export const title = "主题与毛玻璃";
 
@@ -39,8 +40,8 @@ const flowerAccent = (color, mode) => {
 const state = (page) =>
 	page.evaluate(`
 		const html = document.documentElement;
-		const menu = document.getElementById("theme-menu");
-		const panel = document.querySelector(".theme-menu-panel");
+		const menu = document.getElementById("settings-menu");
+		const panel = document.querySelector(".settings-menu-panel");
 		const cs = panel ? getComputedStyle(panel) : null;
 		const navEl = document.querySelector(".nav");
 		const navBefore = navEl ? getComputedStyle(navEl, "::before") : null;
@@ -65,11 +66,13 @@ const state = (page) =>
 			railFilter: railCs ? (railCs.backdropFilter || railCs.webkitBackdropFilter || "none") : "no-rail",
 			panelVisible: !!cs && cs.visibility === "visible" && Number(cs.opacity) > 0.9,
 			open: !!menu && menu.classList.contains("open"),
-			expanded: menu ? document.getElementById("theme-trigger").getAttribute("aria-expanded") : "no-menu",
-			active: Array.from(document.querySelectorAll(".theme-seg.active")).map((n) => n.dataset.theme || n.dataset.color),
-			checked: Array.from(document.querySelectorAll('.theme-seg[aria-checked="true"]')).length,
+			expanded: menu ? document.getElementById("settings-trigger").getAttribute("aria-expanded") : "no-menu",
+			active: Array.from(document.querySelectorAll('.settings-menu__option[aria-pressed="true"]')).map((n) => n.dataset.theme || n.dataset.color).filter(Boolean),
+			pressed: Array.from(document.querySelectorAll('.settings-menu__option[aria-pressed="true"]')).length,
 			meta: (document.querySelector('meta[name="theme-color"]') || {}).content,
-			legend: Array.from(document.querySelectorAll(".theme-field-label")).map((n) => n.textContent.trim()),
+			legend: Array.from(document.querySelectorAll(".settings-menu__label")).map((n) => n.textContent.trim()),
+			lang: html.getAttribute("lang"),
+			langPressed: Array.from(document.querySelectorAll('.settings-menu__option[data-lang][aria-pressed="true"]')).map((n) => n.dataset.lang),
 			flower: getComputedStyle(document.body).getPropertyValue("--flower-img").trim()
 		};
 	`);
@@ -128,7 +131,8 @@ export default async function run({ env, check, wait }) {
 			s.railBg + " / " + s.railBorder + " / " + s.railShadow
 		);
 		check("右侧目录收起时无模糊", s.railFilter === "none", s.railFilter);
-		check("两组标签：模式 / 配色", s.legend.join("/") === "模式/配色", s.legend.join("/"));
+		check("三组标签：模式 / 配色 / 语言", s.legend.join("/") === "模式/配色/语言", s.legend.join("/"));
+		check("默认语言：中文选中", s.lang === "zh-CN" && s.langPressed.join(",") === "zh", `${s.lang} ${s.langPressed}`);
 
 		/* 2. 八套组合：class / data 属性 / 选中态 / meta / accent / 花朵背景 */
 		for (const mode of ["light", "dark"]) {
@@ -145,7 +149,7 @@ export default async function run({ env, check, wait }) {
 				);
 				check(`${key}: data-mode/data-color`, s.mode === mode && s.color === color, `${s.mode}/${s.color}`);
 				check(`${key}: 选中态`, s.active.join(",") === `${mode},${color}`, s.active.join(","));
-				check(`${key}: aria-checked=2`, s.checked === 2, String(s.checked));
+				check(`${key}: 每组各一个选中项（模式/配色/语言）`, s.pressed === 3, String(s.pressed));
 				check(`${key}: meta theme-color`, s.meta === THEME_COLOR[key], s.meta);
 				check(`${key}: --accent`, s.accent === ACCENT[key], s.accent);
 				check(`${key}: 只持久化一个配色`, s.stored.join(",") === `${mode},${color}`, s.stored.join(","));
@@ -201,37 +205,41 @@ export default async function run({ env, check, wait }) {
 			}
 		}
 
-		/* 3. 交互：hover 打开、点击打开、选深色后收起并持久化、点空白 / Esc 关闭 */
+		/* 3. 交互：只走点击、选主题/语言后保持展开并可继续组合设置、点空白 / Esc 关闭 */
 		await load("/index.html", { theme: "light", "theme-color": "green" });
 		const trigger = await page.evaluate(`
-			const r = document.getElementById("theme-trigger").getBoundingClientRect();
+			const r = document.getElementById("settings-trigger").getBoundingClientRect();
 			return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 		`);
 		await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: trigger.x, y: trigger.y });
 		await wait(220);
-		check("鼠标移入后打开", (await state(page)).open);
-		await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: trigger.x - 60, y: trigger.y + 420 });
-		await wait(320);
-		check("鼠标移出后关闭", !(await state(page)).open);
+		check("鼠标悬停不再打开（设置面板只走点击）", !(await state(page)).open);
 
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
+		await page.evaluate(`document.getElementById("settings-trigger").click(); return 1;`);
 		await wait(250);
 		s = await state(page);
 		check("点击后打开面板", s.open && s.panelVisible && s.expanded === "true");
-		await page.evaluate(`document.querySelector('.theme-seg[data-theme="dark"]').click(); return 1;`);
+		await page.evaluate(`document.querySelector('.settings-menu__option[data-theme="dark"]').click(); return 1;`);
 		await wait(250);
 		s = await state(page);
 		check("选深色后 html.dark", s.dark);
-		check("选深色后菜单收起", !s.open && s.expanded === "false");
+		check("选深色后菜单保持展开", s.open && s.expanded === "true");
 		check("深色下 meta theme-color", s.meta === THEME_COLOR["dark-green"], s.meta);
 
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
-		await wait(200);
-		await page.evaluate(`document.querySelector('.theme-seg[data-color="pink"]').click(); return 1;`);
+		await page.evaluate(`document.querySelector('.settings-menu__option[data-color="pink"]').click(); return 1;`);
 		await wait(250);
 		s = await state(page);
 		check("切粉色后只剩 pink 类", s.pink && !s.green && !s.black);
 		check("切粉色后持久化", s.stored.join(",") === "dark,pink", s.stored.join(","));
+		check("选配色后菜单仍展开，模式/配色都保持选中", s.open && s.active.join(",") === "dark,pink", `${s.open} ${s.active}`);
+
+		/* 语言是设置面板的第三组：切换后不收起，外观选择不受影响 */
+		await page.evaluate(`document.querySelector('.settings-menu__option[data-lang="en"]').click(); return 1;`);
+		await wait(500);
+		s = await state(page);
+		check("在设置里切英文：html lang / localStorage 同步", s.lang === "en" && s.stored.join(",") === "dark,pink" && (await page.evaluate("return localStorage.getItem('lang');")) === "en", `${s.lang} ${s.stored}`);
+		check("切英文后三组选中态保持，面板不收起", s.open && s.active.join(",") === "dark,pink" && s.langPressed.join(",") === "en" && s.pressed === 3, `${s.open} ${s.active} ${s.langPressed} ${s.pressed}`);
+		check("切英文后设置标签整体翻译", s.legend.join("/") === "Mode/Color scheme/Language", s.legend.join("/"));
 
 		/* 黑配色的花按深浅分两张：切模式后必须换成另一张，不能继续挂缓存 */
 		await load("/index.html", { theme: "light", "theme-color": "black" });
@@ -243,9 +251,9 @@ export default async function run({ env, check, wait }) {
 			lightAvatar.bg === "rgb(0, 0, 0)" && /flower\.p\.min\.svg/.test(lightAvatar.mask),
 			`${lightAvatar.bg} ${lightAvatar.mask}`
 		);
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
+		await page.evaluate(`document.getElementById("settings-trigger").click(); return 1;`);
 		await wait(200);
-		await page.evaluate(`document.querySelector('.theme-seg[data-theme="dark"]').click(); return 1;`);
+		await page.evaluate(`document.querySelector('.settings-menu__option[data-theme="dark"]').click(); return 1;`);
 		await wait(300);
 		const blackDarkFlower = await flowerText(page);
 		check(
@@ -260,14 +268,15 @@ export default async function run({ env, check, wait }) {
 			`${darkAvatar.bg} ${darkAvatar.mask}`
 		);
 
-		await page.evaluate(`document.getElementById("theme-trigger").click(); document.body.click(); return 1;`);
+		await page.evaluate(`document.body.click(); return 1;`);
 		await wait(250);
 		check("点空白处关闭", !(await state(page)).open);
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
+		await page.evaluate(`document.getElementById("settings-trigger").click(); return 1;`);
 		await wait(200);
 		await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
 		await wait(250);
 		check("Esc 关闭", !(await state(page)).open);
+		check("Esc 后焦点回到设置按钮", await page.evaluate(`return document.activeElement === document.getElementById("settings-trigger");`));
 
 		/* 4. 跟随系统 */
 		await load("/index.html", { theme: "system", "theme-color": "blue" });

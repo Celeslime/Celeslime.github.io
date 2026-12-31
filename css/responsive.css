@@ -17,7 +17,8 @@
 		padding: 28px 14px 16px;
 	}
 	.grid{
-		grid-template-columns: 1fr;
+		/* minmax(0, 1fr)：轨道下限是 0，英文长标题的 min-content 撑不宽单列 */
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.nav-links{
 		gap: 14px;
@@ -40,9 +41,5 @@
 	.nav-links a{
 		font-size: 0.8rem;
 		white-space: nowrap;
-	}
-	.nav-lang-btn{
-		padding: 5px 8px;
-		font-size: 0.72rem;
 	}
 }

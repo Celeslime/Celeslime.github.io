@@ -1,25 +1,25 @@
-/* 交互：主题面板开合（点击 / 空白 / Esc / 键盘 Tab 移出 / 导航链接）与"关于 · 来路"折叠。 */
+/* 交互：统一设置面板开合（点击 / 空白 / Esc / 键盘 Tab 移出 / 导航链接）与"关于 · 来路"折叠。 */
 export const title = "开合与折叠交互";
 
 export default async function run({ env, check, wait }) {
 	const page = await env.openPage();
-	const isOpen = () => page.evaluate(`return document.getElementById("theme-menu").classList.contains("open");`);
+	const isOpen = () => page.evaluate(`return document.getElementById("settings-menu").classList.contains("open");`);
 
 	try {
 		await page.load("/index.html", { theme: "light", "theme-color": "green" });
 
-		/* 主题面板 */
+		/* 设置面板 */
 		const beforeH = await page.evaluate(`return document.body.scrollHeight;`);
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
+		await page.evaluate(`document.getElementById("settings-trigger").click(); return 1;`);
 		await wait(200);
 		check("第一次点击打开", await isOpen());
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
+		await page.evaluate(`document.getElementById("settings-trigger").click(); return 1;`);
 		await wait(200);
 		check("第二次点击收起", !(await isOpen()));
 		const afterH = await page.evaluate(`return document.body.scrollHeight;`);
 		check("开合不改变页面高度", Math.abs(beforeH - afterH) <= 2, `${beforeH} vs ${afterH}`);
 
-		await page.evaluate(`document.getElementById("theme-trigger").click(); return 1;`);
+		await page.evaluate(`document.getElementById("settings-trigger").click(); return 1;`);
 		await wait(200);
 		await page.evaluate(`document.querySelector('.nav-links a[href="#domains"]').click(); return 1;`);
 		await wait(400);
@@ -29,18 +29,18 @@ export default async function run({ env, check, wait }) {
 		await page.send("Page.bringToFront");
 		await wait(150);
 		await page.evaluate(`
-			document.getElementById("theme-trigger").focus();
-			document.getElementById("theme-trigger").click();
+			document.getElementById("settings-trigger").focus();
+			document.getElementById("settings-trigger").click();
 			return 1;
 		`);
 		await wait(220);
 		check("键盘打开菜单", await isOpen());
 		let leftAt = 0;
-		for (let i = 1; i <= 9; i++) {
+		for (let i = 1; i <= 14; i++) {
 			await page.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
 			await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
 			await wait(150);
-			const inside = await page.evaluate(`return document.getElementById("theme-menu").contains(document.activeElement);`);
+			const inside = await page.evaluate(`return document.getElementById("settings-menu").contains(document.activeElement);`);
 			if (!inside) {
 				leftAt = i;
 				break;

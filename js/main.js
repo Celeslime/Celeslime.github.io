@@ -193,66 +193,56 @@
 	}, 2600);
 })();
 
-/* 主题菜单：下拉开关 + 选中态同步（状态与持久化在 js/theme.js） */
+/* 设置菜单：主题（模式 / 配色）与界面语言共用一个下拉面板。
+ * 交互参考 D:\Remote\5500：点击圆钮开合，选择选项后保持展开，
+ * 点空白 / Esc / Tab 移出时收起；状态与持久化仍在 js/theme.js、js/i18n.js。 */
 (function () {
 	"use strict";
 
-	var menu = document.getElementById("theme-menu");
+	var menu = document.getElementById("settings-menu");
 	var theme = window.CeleTheme;
 	if (!menu || !theme) return;
 
-	var trigger = document.getElementById("theme-trigger");
-	var modeSegs = Array.prototype.slice.call(menu.querySelectorAll(".theme-seg[data-theme]"));
-	var colorSegs = Array.prototype.slice.call(menu.querySelectorAll(".theme-seg[data-color]"));
-
-	var MODE_TEXT = { light: "浅色", dark: "深色", system: "跟随系统" };
-	var COLOR_TEXT = { blue: "海盐蓝", green: "青提绿", pink: "玫瑰粉", black: "曜石黑" };
-
-	/* 桌面端滑过即开、移开即关；触屏（无 hover）只走点击 */
-	var canHover = !!window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-	var openTimer = 0;
-	var closeTimer = 0;
+	var trigger = document.getElementById("settings-trigger");
+	var i18n = window.CeleI18n;
+	var modeSegs = Array.prototype.slice.call(menu.querySelectorAll(".settings-menu__option[data-theme]"));
+	var colorSegs = Array.prototype.slice.call(menu.querySelectorAll(".settings-menu__option[data-color]"));
+	var langSegs = Array.prototype.slice.call(menu.querySelectorAll(".settings-menu__option[data-lang]"));
 
 	function isOpen() {
 		return menu.classList.contains("open");
 	}
 
+	function syncTriggerText() {
+		if (!i18n || !i18n.t) return;
+		trigger.setAttribute("aria-label", i18n.t(isOpen() ? "nav.settings_close_aria" : "nav.settings_open_aria"));
+		trigger.setAttribute("title", i18n.t("nav.settings_title"));
+	}
+
 	function openMenu() {
-		clearTimeout(openTimer);
-		clearTimeout(closeTimer);
 		menu.classList.add("open");
 		trigger.setAttribute("aria-expanded", "true");
+		syncTriggerText();
 	}
 
 	function closeMenu() {
-		clearTimeout(openTimer);
-		clearTimeout(closeTimer);
 		menu.classList.remove("open");
 		trigger.setAttribute("aria-expanded", "false");
+		syncTriggerText();
 	}
 
 	function markActive(segs, attr, current) {
 		segs.forEach(function (seg) {
 			var on = seg.getAttribute(attr) === current;
-			seg.classList.toggle("active", on);
-			seg.setAttribute("aria-checked", on ? "true" : "false");
+			seg.setAttribute("aria-pressed", on ? "true" : "false");
 		});
 	}
-
-	var i18n = window.CeleI18n;
 
 	function sync() {
 		markActive(modeSegs, "data-theme", theme.mode);
 		markActive(colorSegs, "data-color", theme.color);
-		var modeText = MODE_TEXT[theme.mode];
-		var colorText = COLOR_TEXT[theme.color];
-		var title = "主题：" + modeText + " · " + colorText;
-		if (i18n && i18n.t) {
-			modeText = i18n.t("theme." + theme.mode);
-			colorText = i18n.t("theme." + theme.color);
-			title = i18n.t("theme.title", { mode: modeText, color: colorText });
-		}
-		trigger.setAttribute("title", title);
+		if (i18n) markActive(langSegs, "data-lang", i18n.lang);
+		syncTriggerText();
 	}
 
 	trigger.addEventListener("click", function (e) {
@@ -267,29 +257,22 @@
 	modeSegs.forEach(function (seg) {
 		seg.addEventListener("click", function () {
 			theme.setMode(seg.getAttribute("data-theme"));
-			closeMenu();
 		});
 	});
 
 	colorSegs.forEach(function (seg) {
 		seg.addEventListener("click", function () {
 			theme.setColor(seg.getAttribute("data-color"));
-			closeMenu();
 		});
 	});
 
-	if (canHover) {
-		menu.addEventListener("mouseenter", function () {
-			clearTimeout(closeTimer);
-			openTimer = setTimeout(openMenu, 90);
+	langSegs.forEach(function (seg) {
+		seg.addEventListener("click", function () {
+			if (i18n && i18n.setLang) i18n.setLang(seg.getAttribute("data-lang"));
 		});
-		menu.addEventListener("mouseleave", function () {
-			clearTimeout(openTimer);
-			closeTimer = setTimeout(closeMenu, 160);
-		});
-	}
+	});
 
-	/* 点空白处、按 Esc、Tab 出菜单时关闭 */
+	/* 点空白处、按 Esc、Tab 出菜单时关闭；选择选项本身不会收起 */
 	document.addEventListener("click", function (e) {
 		if (!menu.contains(e.target)) closeMenu();
 	});
@@ -305,7 +288,7 @@
 		if (!menu.contains(e.relatedTarget)) closeMenu();
 	});
 
-	/* 系统深浅色变化时只影响实际配色，不改变所选模式，但仍同步一次图标说明 */
+	/* 主题或语言变化后同步按钮选中态与触发器的无障碍文案 */
 	theme.onChange(sync);
 	if (i18n && i18n.onChange) i18n.onChange(sync);
 	sync();
@@ -347,27 +330,4 @@
 			syncLabel(toggle.getAttribute("aria-expanded") === "true");
 		});
 	}
-})();
-
-/* 导航里的语言切换按钮：文案与 aria 跟随当前语言，点击在中 / 英之间切换 */
-(function () {
-	"use strict";
-
-	var i18n = window.CeleI18n;
-	var toggle = document.getElementById("lang-toggle");
-	if (!i18n || !toggle) return;
-
-	function syncLangButton() {
-		var description = i18n.t("lang.aria");
-		toggle.textContent = i18n.t("lang.button");
-		toggle.setAttribute("aria-label", description);
-		toggle.setAttribute("title", description);
-		toggle.setAttribute("lang", i18n.lang === "zh" ? "zh-CN" : "en");
-	}
-
-	toggle.addEventListener("click", function () {
-		i18n.setLang(i18n.lang === "zh" ? "en" : "zh");
-	});
-	i18n.onChange(syncLangButton);
-	syncLangButton();
 })();

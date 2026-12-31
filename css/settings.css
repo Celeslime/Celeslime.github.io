@@ -1,10 +1,12 @@
-/* ---------- 主题菜单（导航右侧按钮 + 下拉卡片） ---------- */
-.theme-menu{
+/* ---------- 设置菜单（导航右侧齿轮按钮 + 下拉卡片） ----------
+ * 合并了原来的主题菜单与独立语言按钮：外观（模式 / 配色）和界面语言共用同一个入口。
+ * 结构与交互参考 D:\Remote\5500 的设置面板：圆钮触发 + 毛玻璃面板 + 分段选项。 */
+.settings-menu{
 	position: relative;
 	flex: 0 0 auto;
 }
 
-.nav-theme-btn{
+.nav-settings-btn{
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -20,31 +22,30 @@
 	transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.nav-theme-btn:hover,
-.theme-menu.open .nav-theme-btn{
+.nav-settings-btn:hover,
+.nav-settings-btn[aria-expanded="true"]{
 	background: var(--accent-light);
 	border-color: var(--accent);
 	color: var(--accent-deep);
 }
 
-/* 两个图标同一套描边参数（16px 视觉尺寸、1.7 线宽、圆头），
-   切换时只换图不换风格，尺寸和光学中心都对 <svg> 的 24 网格 */
-.theme-icon{
-	display: none;
-	width: 17px;
-	height: 17px;
-	overflow: visible;
+.nav-settings-btn:focus-visible{
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
-html:not(.dark) .theme-sun{ display: block; }
-html.dark .theme-moon{ display: block; }
+.settings-icon{
+	display: block;
+	width: 17px;
+	height: 17px;
+}
 
-/* 外层只负责"悬停通道 + 动画"，卡片样式在 .theme-menu-panel 上 */
-.theme-menu-dropdown{
+/* 外层只负责展开动画，卡片样式在 .settings-menu-panel 上 */
+.settings-menu-dropdown{
 	position: absolute;
 	top: 100%;
 	right: 0;
-	padding-top: 12px;
+	padding-top: 10px;
 	opacity: 0;
 	visibility: hidden;
 	transform: translateY(-6px);
@@ -52,63 +53,63 @@ html.dark .theme-moon{ display: block; }
 	z-index: 60;
 }
 
-.theme-menu.open .theme-menu-dropdown{
+.settings-menu.open .settings-menu-dropdown{
 	opacity: 1;
 	visibility: visible;
 	transform: translateY(0);
 }
 
-/* 卡片面板：毛玻璃材质与顶部导航 / 右侧目录同款（--glass-* 一组变量） */
-.theme-menu-panel{
-	width: 276px;
-	padding: 12px;
+/* 卡片面板：与顶部导航 / 右侧目录共用 --glass-* 材质变量 */
+.settings-menu-panel{
+	box-sizing: border-box;
+	width: min(296px, calc(100vw - 24px));
+	max-height: calc(100vh - 96px);
+	overflow-y: auto;
+	padding: 14px;
 	background: var(--glass-bg);
 	-webkit-backdrop-filter: var(--glass-blur);
 	backdrop-filter: var(--glass-blur);
 	border: 1px solid var(--glass-border);
-	border-radius: 14px;
+	border-radius: 18px;
 	box-shadow: var(--shadow-hover);
 }
 
 /* 不支持 backdrop-filter 时退回不透明卡片，避免文字压在背景上看不清 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
-	.theme-menu-panel{
+	.settings-menu-panel{
 		background: var(--card);
 	}
 }
 
-.theme-field + .theme-field{
-	margin-top: 10px;
+.settings-menu__group + .settings-menu__group{
+	margin-top: 12px;
 }
 
-.theme-field-label{
-	display: block;
+.settings-menu__label{
 	margin: 0 0 6px 2px;
 	font-size: 0.72rem;
+	font-weight: 600;
 	letter-spacing: 0.06em;
 	color: var(--text);
-	opacity: 0.7;
 }
 
-/* 分段控件：浅色轨道 + 选中项实心主色。
-   轨道用主色 10% 透明叠加，深浅色 / 四套配色都自动跟随，不用单独写 */
-.theme-segmented{
+/* 分段控件：主色 10% 透明轨道 + 选中项实心主色，深浅色 / 四套配色自动跟随 */
+.settings-menu__segmented{
 	display: flex;
 	gap: 4px;
 	padding: 4px;
-	border-radius: 10px;
+	border-radius: 12px;
 	background: rgba(var(--accent-rgb), 0.1);
 	box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.1);
 }
 
-/* 四套配色两列排：276px 的面板一行塞不下四个三段式按钮，
-   拆成 2×2 后每格更宽松，长一点的「曜石黑」也不会挤在一起 */
-.theme-segmented--colors{
+/* 四套配色两列排，每格更宽松 */
+.settings-menu__segmented--colors{
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.theme-seg{
+.settings-menu__option{
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -117,23 +118,29 @@ html.dark .theme-moon{ display: block; }
 	min-width: 0;
 	padding: 6px 8px;
 	border: none;
-	border-radius: 7px;
+	border-radius: 8px;
 	background: transparent;
 	color: var(--text);
 	font-family: inherit;
 	font-size: 0.8rem;
+	font-weight: 500;
 	line-height: 1.3;
 	white-space: nowrap;
 	cursor: pointer;
 	transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.theme-seg:hover{
+.settings-menu__option:hover{
 	background: var(--card);
 	color: var(--accent-deep);
 }
 
-.theme-seg.active{
+.settings-menu__option:focus-visible{
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.settings-menu__option[aria-pressed="true"]{
 	background: var(--accent);
 	color: #fff;
 	font-weight: 600;
@@ -141,22 +148,22 @@ html.dark .theme-moon{ display: block; }
 }
 
 /* 深色下实心底本身就是亮色，白字会糊：改用深色字，对比度反而更高 */
-html.dark .theme-seg.active{
+html.dark .settings-menu__option[aria-pressed="true"]{
 	color: var(--bg);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-.theme-seg.active:hover{
+.settings-menu__option[aria-pressed="true"]:hover{
 	background: var(--accent);
 	color: #fff;
 }
 
-html.dark .theme-seg.active:hover{
+html.dark .settings-menu__option[aria-pressed="true"]:hover{
 	color: var(--bg);
 }
 
-/* 配色圆点：选中项里跟随文字色（浅色白点 / 深色深点），避免和实心底糊在一起 */
-.theme-color-dot{
+/* 配色圆点：与参考实现一致，选中后跟随文字色，避免和实心底糊在一起 */
+.theme-swatch{
 	flex: 0 0 auto;
 	width: 9px;
 	height: 9px;
@@ -164,12 +171,12 @@ html.dark .theme-seg.active:hover{
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
-.theme-color-dot.blue{ background: #4696d2; }
-.theme-color-dot.green{ background: #0ea472; }
-.theme-color-dot.pink{ background: #d24673; }
-.theme-color-dot.black{ background: #17181c; }
+.theme-swatch--blue{ background: #4696d2; }
+.theme-swatch--green{ background: #0ea472; }
+.theme-swatch--pink{ background: #d24673; }
+.theme-swatch--black{ background: #17181c; }
 
-.theme-seg.active .theme-color-dot{
+.settings-menu__option[aria-pressed="true"] .theme-swatch{
 	background: currentColor;
 	box-shadow: none;
 }

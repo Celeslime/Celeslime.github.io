@@ -34,19 +34,22 @@
 /* ---------- 卡片网格 ---------- */
 .grid{
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	/* min(250px, 100%) 防止容器比单张卡片的最小宽度还窄时把网格撑出去 */
+	grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
 	gap: 16px;
 }
 
 /* 分区只有一张卡时限制宽度，避免横向拉满 */
 .grid:has(.tile:only-child) .tile{
-	max-width: 420px;
+	max-width: min(420px, 100%);
 }
 
 .tile{
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+	min-width: 0;
+	max-width: 100%;
 	padding: 15px 15px 10px 15px;
 	border-radius: 16px;
 	background: var(--card);
@@ -66,6 +69,8 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .tile_title{
@@ -107,6 +112,7 @@ html.black .badge{
 	margin: 0;
 	font-size: 0.88rem;
 	opacity: 0.82;
+	overflow-wrap: anywhere;
 }
 
 /* 每张卡后面的"为什么做"小字：故事感的来源 */
@@ -117,6 +123,7 @@ html.black .badge{
 	font-size: 0.78rem;
 	line-height: 1.6;
 	opacity: 0.62;
+	overflow-wrap: anywhere;
 }
 
 .tile_story::before{
@@ -136,4 +143,3 @@ html.black .badge{
 	content: "✦ ";
 	opacity: 0.8;
 }
-

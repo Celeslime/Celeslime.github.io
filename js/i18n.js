@@ -2,7 +2,7 @@
  * 界面语言（中文 / English）
  *
  * 在 <head> 里同步引入：先于 <body> 确定 html lang，避免画面先闪另一种语言。
- * 这里只负责语言状态、词典与静态文案替换；带状态的文案（留言、主题菜单标题、
+ * 这里只负责语言状态、词典与静态文案替换；带状态的文案（留言、设置菜单说明、
  * 时间线折叠按钮等）通过 CeleI18n.t() 与 CeleI18n.onChange() 自行同步。
  *
  *   CeleI18n.lang               "zh" | "en"
@@ -36,12 +36,13 @@
 			"nav.apps": "小应用",
 			"nav.domains": "领域",
 			"nav.guestbook": "留言",
-			"nav.theme_aria": "主题设置",
-			"lang.button": "EN",
-			"lang.aria": "Switch to English（切换到英文）",
+			"nav.settings_open_aria": "打开设置菜单",
+			"nav.settings_close_aria": "关闭设置菜单",
+			"nav.settings_title": "设置",
 
-			/* 主题菜单 */
-			"theme.dialog_aria": "主题设置",
+			/* 设置菜单 */
+			"settings.dialog_aria": "外观与语言设置",
+			"settings.language": "语言",
 			"theme.mode": "模式",
 			"theme.light": "浅色",
 			"theme.dark": "深色",
@@ -51,7 +52,6 @@
 			"theme.green": "青提绿",
 			"theme.pink": "玫瑰粉",
 			"theme.black": "曜石黑",
-			"theme.title": "主题：{mode} · {color}",
 
 			/* 首屏 */
 			"hero.avatar_aria": "CeleSlime 的个人头像（花朵标志）",
@@ -224,11 +224,12 @@
 			"nav.apps": "Apps",
 			"nav.domains": "Interests",
 			"nav.guestbook": "Guestbook",
-			"nav.theme_aria": "Theme settings",
-			"lang.button": "中文",
-			"lang.aria": "Switch to Chinese（切换到中文）",
+			"nav.settings_open_aria": "Open settings menu",
+			"nav.settings_close_aria": "Close settings menu",
+			"nav.settings_title": "Settings",
 
-			"theme.dialog_aria": "Theme settings",
+			"settings.dialog_aria": "Appearance and language settings",
+			"settings.language": "Language",
 			"theme.mode": "Mode",
 			"theme.light": "Light",
 			"theme.dark": "Dark",
@@ -238,7 +239,6 @@
 			"theme.green": "Green Grape",
 			"theme.pink": "Rose Pink",
 			"theme.black": "Obsidian Black",
-			"theme.title": "Theme: {mode} · {color}",
 
 			"hero.avatar_aria": "CeleSlime's avatar (flower mark)",
 			"hero.title": "Welcome back to Cele's Little Site",

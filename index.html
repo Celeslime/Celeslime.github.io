@@ -89,42 +89,47 @@
 			<a href="#apps" data-i18n="nav.apps">小应用</a>
 			<a href="#domains" data-i18n="nav.domains">领域</a>
 			<a href="#guestbook" data-i18n="nav.guestbook">留言</a>
-			<div class="theme-menu" id="theme-menu">
-				<button type="button" id="theme-trigger" class="nav-theme-btn" aria-label="主题设置" data-i18n-attr="aria-label:nav.theme_aria" aria-haspopup="dialog" aria-expanded="false">
-					<svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
-					<svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.4A8.6 8.6 0 0 1 9.6 3.6a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+			<div class="settings-menu" id="settings-menu">
+				<button type="button" id="settings-trigger" class="nav-settings-btn" aria-label="打开设置菜单" data-i18n-attr="aria-label:nav.settings_open_aria;title:nav.settings_title" title="设置" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-panel">
+					<svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 				</button>
-				<div class="theme-menu-dropdown" role="dialog" aria-label="主题设置" data-i18n-attr="aria-label:theme.dialog_aria">
-					<div class="theme-menu-panel">
-						<div class="theme-field">
-							<span class="theme-field-label" id="theme-mode-label" data-i18n="theme.mode">模式</span>
-							<div class="theme-segmented" role="radiogroup" aria-labelledby="theme-mode-label">
-								<button type="button" class="theme-seg" data-theme="light" role="radio" aria-checked="false" data-i18n="theme.light">浅色</button>
-								<button type="button" class="theme-seg" data-theme="dark" role="radio" aria-checked="false" data-i18n="theme.dark">深色</button>
-								<button type="button" class="theme-seg" data-theme="system" role="radio" aria-checked="false" data-i18n="theme.system">跟随系统</button>
+				<div class="settings-menu-dropdown" id="settings-panel" role="dialog" aria-label="外观与语言设置" data-i18n-attr="aria-label:settings.dialog_aria">
+					<div class="settings-menu-panel">
+						<div class="settings-menu__group">
+							<p class="settings-menu__label" id="settings-mode-label" data-i18n="theme.mode">模式</p>
+							<div class="settings-menu__segmented" role="group" aria-labelledby="settings-mode-label">
+								<button type="button" class="settings-menu__option" data-theme="light" aria-pressed="false" data-i18n="theme.light">浅色</button>
+								<button type="button" class="settings-menu__option" data-theme="dark" aria-pressed="false" data-i18n="theme.dark">深色</button>
+								<button type="button" class="settings-menu__option" data-theme="system" aria-pressed="false" data-i18n="theme.system">跟随系统</button>
 							</div>
 						</div>
-						<div class="theme-field">
-							<span class="theme-field-label" id="theme-color-label" data-i18n="theme.color">配色</span>
-							<div class="theme-segmented theme-segmented--colors" role="radiogroup" aria-labelledby="theme-color-label">
-								<button type="button" class="theme-seg" data-color="blue" role="radio" aria-checked="false">
-									<span class="theme-color-dot blue"></span><span data-i18n="theme.blue">海盐蓝</span>
+						<div class="settings-menu__group">
+							<p class="settings-menu__label" id="settings-color-label" data-i18n="theme.color">配色</p>
+							<div class="settings-menu__segmented settings-menu__segmented--colors" role="group" aria-labelledby="settings-color-label">
+								<button type="button" class="settings-menu__option" data-color="blue" aria-pressed="false">
+									<span class="theme-swatch theme-swatch--blue"></span><span data-i18n="theme.blue">海盐蓝</span>
 								</button>
-								<button type="button" class="theme-seg" data-color="green" role="radio" aria-checked="false">
-									<span class="theme-color-dot green"></span><span data-i18n="theme.green">青提绿</span>
+								<button type="button" class="settings-menu__option" data-color="green" aria-pressed="false">
+									<span class="theme-swatch theme-swatch--green"></span><span data-i18n="theme.green">青提绿</span>
 								</button>
-								<button type="button" class="theme-seg" data-color="pink" role="radio" aria-checked="false">
-									<span class="theme-color-dot pink"></span><span data-i18n="theme.pink">玫瑰粉</span>
+								<button type="button" class="settings-menu__option" data-color="pink" aria-pressed="false">
+									<span class="theme-swatch theme-swatch--pink"></span><span data-i18n="theme.pink">玫瑰粉</span>
 								</button>
-								<button type="button" class="theme-seg" data-color="black" role="radio" aria-checked="false">
-									<span class="theme-color-dot black"></span><span data-i18n="theme.black">曜石黑</span>
+								<button type="button" class="settings-menu__option" data-color="black" aria-pressed="false">
+									<span class="theme-swatch theme-swatch--black"></span><span data-i18n="theme.black">曜石黑</span>
 								</button>
+							</div>
+						</div>
+						<div class="settings-menu__group">
+							<p class="settings-menu__label" id="settings-language-label" data-i18n="settings.language">语言</p>
+							<div class="settings-menu__segmented" role="group" aria-labelledby="settings-language-label">
+								<button type="button" class="settings-menu__option" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
+								<button type="button" class="settings-menu__option" data-lang="en" aria-pressed="false" lang="en">English</button>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-			<button type="button" id="lang-toggle" class="nav-lang-btn" aria-label="Switch to English（切换到英文）" title="Switch to English（切换到英文）">EN</button>
 		</div>
 	</nav>
 

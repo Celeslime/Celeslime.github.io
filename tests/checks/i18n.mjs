@@ -1,5 +1,5 @@
-/* 中英双语：语言切换、留言按需翻译（成功/原文切换/排队跟进/退避自动重试/失败降级）、
- * 译文语言方向、分页、标签译文、404 文案联动、窄屏导航不溢出。 */
+/* 中英双语：统一设置面板里的语言切换、留言按需翻译（成功/原文切换/排队跟进/退避自动重试/失败降级）、
+ * 译文语言方向、分页、标签译文、404 文案联动、窄屏导航与英文应用卡片不溢出。 */
 export const title = "中英双语与留言翻译";
 
 export default async function run({ env, check, wait }) {
@@ -19,7 +19,9 @@ export default async function run({ env, check, wait }) {
 					title: document.title,
 					desc: document.querySelector('meta[name="description"]').content,
 					nav: [...document.querySelectorAll('.nav-links a')].map((a) => a.textContent.trim()),
-					btn: document.getElementById('lang-toggle').textContent.trim(),
+					legacyCount: document.querySelectorAll('#theme-menu, #lang-toggle').length,
+					groups: document.querySelectorAll('.settings-menu__group').length,
+					langPressed: [...document.querySelectorAll('.settings-menu__option[data-lang][aria-pressed="true"]')].map((el) => el.dataset.lang),
 					gbTitle: document.querySelector('#guestbook h2').textContent.trim(),
 				};
 			`);
@@ -27,7 +29,8 @@ export default async function run({ env, check, wait }) {
 			check("默认中文：标题", zh.title.startsWith("Cele 的小站"), zh.title);
 			check("默认中文：meta description", zh.desc.includes("CeleSlime 的个人主页"), zh.desc);
 			check("默认中文：导航", zh.nav.join("/") === "小应用/领域/留言", zh.nav.join("/"));
-			check("中文界面语言按钮显示 EN", zh.btn === "EN", zh.btn);
+			check("旧的独立主题/语言按钮已合并为设置面板", zh.legacyCount === 0 && zh.groups === 3, `${zh.legacyCount} / ${zh.groups}`);
+			check("设置面板默认选中中文", zh.langPressed.join(',') === "zh", zh.langPressed.join(','));
 			check("中文留言不触发翻译请求", page.translations.calls.length === 0, JSON.stringify(page.translations.calls));
 			check("默认渲染 9 条留言", (await count(page, ".gb-item")) === 9);
 			check("不再渲染 AI 回复块", (await count(page, ".gb-item-ai")) === 0);
@@ -35,8 +38,10 @@ export default async function run({ env, check, wait }) {
 			check("页面不出现旧 AI 回复内容", !bodyText.includes("欢迎欢迎～这里的花都是按名字生成的"));
 			check("中文留言不显示翻译控件", (await count(page, ".gb-item-tr")) === 0);
 
-			/* 点按钮切到英文 */
-			await page.evaluate(`document.getElementById('lang-toggle').click(); return 1;`);
+			/* 在设置面板里切到英文：切换后面板保持展开，便于继续调整主题 */
+			await page.evaluate(`document.getElementById('settings-trigger').click(); return 1;`);
+			await wait(200);
+			await page.evaluate(`document.querySelector('.settings-menu__option[data-lang="en"]').click(); return 1;`);
 			await wait(800);
 			const en = await page.evaluate(`
 				return {
@@ -46,11 +51,14 @@ export default async function run({ env, check, wait }) {
 					desc: document.querySelector('meta[name="description"]').content,
 					locale: document.querySelector('meta[property="og:locale"]').content,
 					nav: [...document.querySelectorAll('.nav-links a')].map((a) => a.textContent.trim()),
-					btn: document.getElementById('lang-toggle').textContent.trim(),
-					btnAria: document.getElementById('lang-toggle').getAttribute('aria-label'),
+					settingsOpen: document.getElementById('settings-menu').classList.contains('open'),
+					triggerAria: document.getElementById('settings-trigger').getAttribute('aria-label'),
+					triggerTitle: document.getElementById('settings-trigger').getAttribute('title'),
+					langLabel: document.querySelector('#settings-language-label').textContent.trim(),
+					langPressed: [...document.querySelectorAll('.settings-menu__option[data-lang][aria-pressed="true"]')].map((el) => el.dataset.lang),
 					gbTitle: document.querySelector('#guestbook h2').textContent.trim(),
 					gbPost: document.querySelector('#comment-form .gb-btn-label').textContent.trim(),
-					labels: [...document.querySelectorAll('.theme-field-label')].map((el) => el.textContent.trim()),
+					labels: [...document.querySelectorAll('.settings-menu__label')].map((el) => el.textContent.trim()),
 					story: document.querySelector('.story-toggle-label').textContent.trim(),
 					placeholder: document.getElementById('gb-text').placeholder,
 				};
@@ -61,10 +69,10 @@ export default async function run({ env, check, wait }) {
 			check("切英文：meta description", en.desc.includes("CeleSlime's personal homepage"), en.desc);
 			check("切英文：og:locale=en_US", en.locale === "en_US", en.locale);
 			check("切英文：导航", en.nav.join("/") === "Apps/Interests/Guestbook", en.nav.join("/"));
-			check("英文界面语言按钮显示 中文", en.btn === "中文", en.btn);
-			check("英文界面按钮 aria 文案同步", en.btnAria.includes("Switch to Chinese"), String(en.btnAria));
+			check("切英文后语言组选中 English", en.langPressed.join(',') === "en" && en.langLabel === "Language", `${en.langPressed} / ${en.langLabel}`);
+			check("切英文后设置面板保持展开且触发器文案同步", en.settingsOpen && en.triggerAria === "Close settings menu" && en.triggerTitle === "Settings", JSON.stringify({ open: en.settingsOpen, aria: en.triggerAria, title: en.triggerTitle }));
 			check("切英文：留言板标题/按钮/占位符", en.gbTitle === "Guestbook" && en.gbPost === "Post" && en.placeholder.includes("Leave a note"), JSON.stringify(en));
-			check("切英文：主题菜单文案", en.labels.join("/") === "Mode/Color scheme", en.labels.join("/"));
+			check("切英文：设置菜单三组文案", en.labels.join("/") === "Mode/Color scheme/Language", en.labels.join("/"));
 			check("切英文：时间线按钮文案", en.story.startsWith("Expand") || en.story.startsWith("Collapse"), en.story);
 
 			/* 翻译请求：一次批量带上全部 9 条（≤10） */
@@ -87,6 +95,10 @@ export default async function run({ env, check, wait }) {
 			await wait(250);
 			check("再点一次回到译文", (await texts(page, ".gb-item-text"))[0].startsWith("[EN translation] ") && (await texts(page, ".gb-tr-badge"))[0] === "Machine translation");
 
+			/* 先收起设置面板，避免固定层影响窄屏测量 */
+			await page.evaluate(`document.getElementById('settings-trigger').click(); return 1;`);
+			await wait(250);
+
 			/* 窄屏英文导航不溢出 */
 			await page.setViewport(360, 800);
 			const narrow = await page.evaluate(`
@@ -99,7 +111,9 @@ export default async function run({ env, check, wait }) {
 
 			/* 切回中文：原文不再需要翻译，不应发出 to=zh 请求 */
 			const before = page.translations.calls.length;
-			await page.evaluate(`document.getElementById('lang-toggle').click(); return 1;`);
+			await page.evaluate(`document.getElementById('settings-trigger').click(); return 1;`);
+			await wait(200);
+			await page.evaluate(`document.querySelector('.settings-menu__option[data-lang="zh"]').click(); return 1;`);
 			await wait(500);
 			const zh2 = await page.evaluate(`return { lang: document.documentElement.lang, title: document.title };`);
 			check("切回中文：html/title 恢复", zh2.lang === "zh-CN" && zh2.title.startsWith("Cele 的小站"), JSON.stringify(zh2));
@@ -246,7 +260,9 @@ export default async function run({ env, check, wait }) {
 
 			/* 标签随界面语言切换：类型与议题翻译，data-type 保持中文原值，依据 A1 不译 */
 			await page.setViewport(1280, 900);
-			await page.evaluate(`document.getElementById('lang-toggle').click(); return 1;`);
+			await page.evaluate(`document.getElementById('settings-trigger').click(); return 1;`);
+			await wait(200);
+			await page.evaluate(`document.querySelector('.settings-menu__option[data-lang="en"]').click(); return 1;`);
 			await wait(1200);
 			const tagEn = await page.evaluate(`
 				const first = document.querySelector('#comment-list .gb-item[data-id="p1"]');
@@ -261,7 +277,46 @@ export default async function run({ env, check, wait }) {
 		}
 	}
 
-	/* ---------- 7. 404 页英文 + 运行时切换回中文 ---------- */
+	/* ---------- 7. 移动端英文应用卡片：宽度不被长英文撑出网格 / 屏幕 ---------- */
+	{
+		const page = await env.openPage();
+		try {
+			await page.load("/index.html", { lang: "en" });
+			await wait(300);
+			for (const width of [320, 360, 390, 480, 768]) {
+				await page.setViewport(width, 900);
+				const lay = await page.evaluate(`
+					const vw = window.innerWidth;
+					const grid = document.querySelector('#apps > .grid');
+					const gr = grid.getBoundingClientRect();
+					const tiles = [...grid.querySelectorAll(':scope > a.tile')].map((a) => {
+						const r = a.getBoundingClientRect();
+						const top = a.querySelector('.tile-top').getBoundingClientRect();
+						return { left: r.left, right: r.right, width: r.width, topLeft: top.left, topRight: top.right };
+					});
+					return {
+						vw,
+						gridLeft: gr.left, gridRight: gr.right, gridWidth: gr.width,
+						gridScrollWidth: grid.scrollWidth, gridClientWidth: grid.clientWidth,
+						tiles, cols: getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length,
+						docScrollWidth: document.documentElement.scrollWidth
+					};
+				`);
+				const label = `${width}px（实际视口 ${lay.vw}px）`;
+				const allWithin = lay.tiles.length === 6 && lay.tiles.every((t) => t.left >= lay.gridLeft - 0.5 && t.right <= lay.gridRight + 0.5 && t.topLeft >= lay.gridLeft - 0.5 && t.topRight <= lay.gridRight + 0.5);
+				check(`${label}: 6 张英文卡片都在网格内`, allWithin, JSON.stringify({ grid: [lay.gridLeft, lay.gridRight], tiles: lay.tiles.map((t) => [t.left, t.right, t.topRight]) }));
+				check(`${label}: 应用网格无横向溢出`, lay.gridScrollWidth <= lay.gridClientWidth + 1, `${lay.gridScrollWidth}/${lay.gridClientWidth}`);
+				check(`${label}: 页面无横向滚动`, lay.docScrollWidth <= lay.vw + 1, `${lay.docScrollWidth}/${lay.vw}`);
+				if (width <= 480) check(`${label}: 移动端单列布局`, lay.cols === 1, String(lay.cols));
+			}
+			const realErrors = page.errors.filter((e) => !/cele-api\.pages\.dev|favicon\.ico|CORS policy|ERR_FAILED|status of 404/.test(e));
+			check("移动端英文卡片用例无 JS 报错", realErrors.length === 0, realErrors.join(" | "));
+		} finally {
+			await page.close();
+		}
+	}
+
+	/* ---------- 8. 404 页英文 + 运行时切换回中文 ---------- */
 	{
 		const page = await env.openPage();
 		try {

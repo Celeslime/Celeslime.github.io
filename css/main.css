@@ -4,7 +4,7 @@
  *   base.css        变量 / reset / body 纯色背景 / .container   （全站地基，必引）
  *   page.css        主页页面装饰：flower 纹理背景 + 整页统一遮罩   （仅主页）
  *   nav.css         顶部导航
- *   theme.css       主题模式切换（下拉三段按钮，主页）
+ *   settings.css    设置菜单：主题模式 / 配色 / 界面语言（下拉分段按钮，主页）
  *   hero.css        顶部欢迎区
  *   cards.css       分区 + 卡片网格 + tile + badge
  *   story.css       关于（前言 + 时间线折叠板块，主页）
@@ -23,7 +23,7 @@
 @import url("./base.css");
 @import url("./page.css");
 @import url("./nav.css");
-@import url("./theme.css");
+@import url("./settings.css");
 @import url("./hero.css");
 @import url("./cards.css");
 @import url("./story.css");

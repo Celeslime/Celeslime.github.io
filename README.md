@@ -4,7 +4,7 @@
 改完文件直接推上 GitHub Pages 就是线上版本。
 
 - 线上：<https://celeslime.github.io>
-- 主题：浅色 / 深色 / 跟随系统 × 海盐蓝 / 青提绿 / 玫瑰粉
+-- 主题：浅色 / 深色 / 跟随系统 × 海盐蓝 / 青提绿 / 玫瑰粉 / 曜石黑
 - 语言：中文 / English（首页与 404；留言板支持按需机器翻译）
 - 自检：`node tests/run.mjs`（零依赖，真浏览器跑 330+ 条断言）
 
@@ -17,12 +17,12 @@
 ├── css/                  main.css 用 @import 聚合的组件样式
 │   ├── base.css            设计 token（强调色 / 中性色 / 派生值三层）与全局 reset
 │   ├── page.css            页面底色 + 花朵纹理
-│   ├── nav.css theme.css side-dots.css   三处悬浮容器的毛玻璃材质
+│   ├── nav.css settings.css side-dots.css   三处悬浮容器的毛玻璃材质
 │   └── …                   hero / cards / story / guestbook / footer / controls / responsive
 ├── js/
 │   ├── theme.js            主题状态（唯一的真相来源）+ 背景花朵的生成
 │   ├── i18n.js             中英词典与语言状态（window.CeleI18n）+ DOM 文案应用
-│   ├── main.js             导航、滚动、侧边目录、主题菜单 UI、时间线折叠
+│   ├── main.js             导航、滚动、侧边目录、统一设置菜单 UI、时间线折叠
 │   └── guestbook.js        留言板、访问统计、翻译展示与原文切换、站长登录
 ├── flower/               花朵生成器（独立页面 + FlowerGen 库 + avatar.svg iframe）
 ├── syw/ universe/ alpha-recon/ timer/    各小应用的静态产物
@@ -69,6 +69,12 @@ CeleTheme.onChange(fn);    // 返回取消订阅的函数
 每个页面的 `<head>` 里先同步加载 `js/theme.js`，它在解析阶段就把 class 打到 `<html>` 上，
 因此不会出现"先白一下再变深色"。子页只引用同一个文件，配色跟随主页设置。
 
+### 设置面板
+
+导航右侧的设置按钮把**模式 / 配色 / 语言**收进同一个下拉面板（`#settings-menu`），交互参考 `5500` 的设置菜单：
+点击开合，分段选项用 `aria-pressed` 标出选中态；切换任意选项后面板保持展开，方便连续组合设置。
+点空白、按 Esc 或 Tab 移出菜单时关闭，Esc 关闭后焦点回到设置按钮。状态仍由 `CeleTheme` / `CeleI18n` 各自保存。
+
 ### 变量分层
 
 `css/base.css` 里每套配色只有八块（`:root` 蓝浅、`html.green`、`html.pink`、`html.black`、`html.dark`、`html.dark.green`、`html.dark.pink`、`html.dark.black`）：
@@ -86,7 +92,7 @@ CeleTheme.onChange(fn);    // 返回取消订阅的函数
 
 ### 毛玻璃
 
-导航栏、主题面板、右侧目录三处悬浮容器共用同一套材质变量：
+导航栏、设置面板、右侧目录三处悬浮容器共用同一套材质变量：
 
 ```css
 --glass-bg: …;      /* 与 --nav-bg 相同 */
@@ -95,7 +101,7 @@ CeleTheme.onChange(fn);    // 返回取消订阅的函数
 ```
 
 注意 `.nav` 自身的 `backdrop-filter` 要挂在 `.nav::before` 上：如果放在 `.nav` 上，
-它就会变成后代元素的 *backdrop root*，里面主题面板的模糊只能采到导航条自己，看起来像半透明色块。
+它就会变成后代元素的 *backdrop root*，里面设置面板的模糊只能采到导航条自己，看起来像半透明色块。
 
 背景花朵不存图片：`js/theme.js` 调用 `flower/js/flower.js`（留言板头像用的同一个生成器）在运行时
 按当前 accent 画一张 2048px 的 SVG，做成 Blob URL 写进 `--flower-img`。
@@ -120,9 +126,9 @@ CeleI18n.onChange(fn);        // 返回取消订阅函数
 CeleI18n.apply(scope);        // 重新应用 DOM 文案（默认 document）
 ```
 
-- 默认语言取浏览器语言（`zh*` → 中文，其余 → 英文）；URL 不带语言前缀，切换用导航栏的 `EN / 中文` 按钮。
+- 默认语言取浏览器语言（`zh*` → 中文，其余 → 英文）；URL 不带语言前缀，切换用导航栏右侧的设置面板（模式 / 配色 / 语言同一入口）。
 - 静态文案写在 `data-i18n`（textContent）或 `data-i18n-attr="placeholder:gb.text_ph;aria-label:…"` 上；
-  运行时提示（主题菜单、时间线折叠按钮、404 建议、留言板状态）在对应脚本里调用 `t()`，并用 `onChange` 重新渲染。
+  运行时提示（设置菜单、时间线折叠按钮、404 建议、留言板状态）在对应脚本里调用 `t()`，并用 `onChange` 重新渲染。
 - 切换语言会同步更新 `<html lang>`、`document.title`、meta description 与 `og:locale`。
 - 目前覆盖首页与 404；`flower` / `syw` / `universe` 等独立小应用仍是各自原语言。
 
@@ -184,9 +190,9 @@ CHROME_PATH=/path/to/chrome node tests/run.mjs   # 指定浏览器
 | 模块 | 内容 |
 | --- | --- |
 | `guestbook` | 7 个宽度下的列数、卡片不重叠、最新在左上、DOM 顺序、昵称→头像预览 |
-| `i18n` | 中英切换与持久化、meta/导航/主题/时间线/留言板文案、留言翻译缓存与原文切换、排队/退避/失败重试、分页、标签翻译、404 双语 |
-| `theme` | 八套配色的类 / 属性 / 选中态 / meta / 持久化、毛玻璃一致性、右键目录展开、菜单交互、子页继承、花朵生成 |
-| `interaction` | 菜单开合与 Esc / Tab 移出、时间线折叠、日期与圆点对齐 |
+| `i18n` | 设置面板语言切换与持久化、meta/导航/主题/时间线/留言板文案、留言翻译缓存与原文切换、排队/退避/失败重试、分页、标签翻译、移动端英文应用卡片不溢出、404 双语 |
+| `theme` | 八套配色的类 / 属性 / 选中态 / meta / 持久化、毛玻璃一致性、统一设置面板中的主题与语言组合、菜单交互、子页继承、花朵生成 |
+| `interaction` | 设置菜单开合与 Esc / Tab 移出、时间线折叠、日期与圆点对齐 |
 | `notfound` | 404 建议算法与中英文案 |
 
 推送 master 后 `.github/workflows/checks.yml` 会在 CI 里再跑一遍。
