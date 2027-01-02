@@ -91,7 +91,11 @@
 			"apps.alpha_badge": "玩具",
 			"apps.alpha_desc": "灰度叠色反推前景灰度与透明通道",
 			"apps.alpha_story": "从两张叠黑 / 叠白图里，把透明通道找回来",
-			"apps.wip": "还在做：对话树、3D char Render",
+			"apps.ledger_title": "📒 可修订账本 · revisable-ledger",
+			"apps.ledger_badge": "工具",
+			"apps.ledger_desc": "为「现实反馈 → 修正」留位置的最小工作区",
+			"apps.ledger_story": "事实只追加，解释可重写",
+			"apps.wip": "还在做：3D char Render",
 
 			/* 领域与兴趣 */
 			"domains.title": "领域与兴趣",
@@ -276,7 +280,11 @@
 			"apps.alpha_badge": "Toy",
 			"apps.alpha_desc": "Recover foreground grayscale and alpha from composited images",
 			"apps.alpha_story": "Recovering the alpha channel from two images composited over black and white",
-			"apps.wip": "In progress: dialogue trees, 3D char Render",
+			"apps.ledger_title": "📒 Revisable Ledger · revisable-ledger",
+			"apps.ledger_badge": "Tool",
+			"apps.ledger_desc": "A minimal workspace for a record that reality can revise",
+			"apps.ledger_story": "Facts are append-only; interpretations can be rewritten",
+			"apps.wip": "In progress: 3D char Render",
 
 			"domains.title": "Fields & Interests",
 			"domains.sub": "Things I keep tinkering with",

@@ -110,9 +110,13 @@ html.black .badge{
 
 .tile_desc{
 	margin: 0;
+	min-width: 0;
 	font-size: 0.88rem;
 	opacity: 0.82;
-	overflow-wrap: anywhere;
+	/* 始终压成一行，超长用省略号 */
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* 每张卡后面的"为什么做"小字：故事感的来源 */
